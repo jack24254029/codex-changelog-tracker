@@ -126,6 +126,12 @@ def entry(uid, date, original, text, is_help=False):
         summary = "官方已發布更新，繁中摘要待補。"
     item = dict(id=uid, date=date, products=products, topic=topic, original=original,
                 version=version, title=title, summary=summary, points=[], pending=True)
+    if version:
+        setting_terms = {"config.toml": r"\bconfig\.toml\b", "AGENTS.md": r"\bAGENTS\.md\b",
+                         "功能旗標": r"\bfeatures\.\w+|/experimental\b|\bexperimental flags?\b"}
+        settings = [key for key, pattern in setting_terms.items() if re.search(pattern, text, re.I)]
+        if settings:
+            item["settings"] = settings
     if is_help:
         item["help"] = original
     if version and re.fullmatch(r"\d+\.\d+\.\d+", version):
@@ -334,7 +340,7 @@ def main():
         (target / "assets").mkdir(parents=True, exist_ok=True)
         write_archive(target / "assets/updates.js", items, read_archive(ARCHIVE)["synced"])
         for file in ("index.html", "feed.xml", "assets/style.css",
-                     "assets/app.js", "assets/reader.js", "assets/skyline.svg", "assets/mark.svg"):
+                     "assets/app.js", "assets/reader.js", "assets/guide.js", "assets/skyline.svg", "assets/mark.svg"):
             shutil.copyfile(ROOT / file, target / file)
     print(f"共 {len(items)} 則，待補摘要 {sum(x['pending'] for x in items)} 則")
 

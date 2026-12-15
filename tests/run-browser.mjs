@@ -38,7 +38,7 @@ function command(method, params = {}, sessionId) {
 const timeout = setTimeout(() => { chrome.kill(); throw new Error('Chrome 測試逾時'); }, 30000);
 try {
   const script = readFileSync('tests/browser.js', 'utf8');
-  for (const width of [390, 1440]) {
+  for (const width of [320, 390, 1440]) {
     const { targetId } = await command('Target.createTarget', { url: 'about:blank' });
     const { sessionId } = await command('Target.attachToTarget', { targetId, flatten: true });
     const send = (method, params) => command(method, params, sessionId);
