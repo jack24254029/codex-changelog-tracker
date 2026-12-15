@@ -1,3 +1,4 @@
+from datetime import UTC, datetime, timedelta
 import json
 import os
 import unittest
@@ -17,7 +18,8 @@ class PublishTests(unittest.TestCase):
         self.root = Path(self.sandbox.name)
 
     def test_new_source_is_only_in_proposal(self):
-        new = sync.entry("fixture", "2026-12-31", "ChatGPT for iOS", "iOS")
+        day = (datetime.now(UTC) + timedelta(days=1)).date().isoformat()
+        new = sync.entry("fixture", day, "ChatGPT for iOS", "iOS")
         info = sync.prepare_review(self.items, {"fixture": new}, self.root / "proposal")
         self.assertEqual(info["awaiting"], 1)
         proposal = sync.read_archive(self.root / "proposal/updates.js")

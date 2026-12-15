@@ -5,7 +5,8 @@ import hashlib
 import json
 import re
 import shutil
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
+from html import unescape
 from email.utils import format_datetime, parsedate_to_datetime
 from html.parser import HTMLParser
 from pathlib import Path
@@ -115,6 +116,46 @@ def classify(title, text, help_article=False):
     return products, "功能更新"
 
 
+def fingerprint(text):
+    # Compare readable sections independently. Ignore markup and contributor lists.
+    sections = {"內文": ""}
+    labels = {"new features": "新功能", "bug fixes": "問題修正", "chores": "維護",
+              "documentation": "文件", "configuration and api updates": "設定與 API"}
+    parts = re.split(r"<h2\b[^>]*>(.*?)</h2>", text, flags=re.S | re.I)
+    sections["內文"] = parts[0]
+    for heading, body in zip(parts[1::2], parts[2::2]):
+        name = labels.get(heading.strip().lower(), "內文")
+        sections[name] = sections.get(name, "") + " " + heading + " " + body
+    result = {}
+    for name, body in sections.items():
+        plain = " ".join(unescape(re.sub(r"<[^>]+>", " ", body)).split())
+        if plain:
+            result[name] = hashlib.sha256(plain.encode()).hexdigest()
+    return result
+
+
+def track_changes(old, fresh):
+    previous = old.get("sources", {})
+    changes = []
+    for field, label in (("original", "標題"), ("date", "日期"), ("help", "說明中心標題")):
+        if field in old and field in fresh and old[field] != fresh[field]:
+            changes.append(f"{label}由「{old[field]}」改為「{fresh[field]}」")
+    for source, after in fresh["sources"].items():
+        if source not in previous:
+            continue
+        before = previous[source]
+        for key in sorted(before.keys() | after.keys()):
+            if before.get(key) != after.get(key):
+                action = "新增" if key not in before else "移除" if key not in after else "修改"
+                changes.append(f"{source} · {action}{key}")
+    fresh["sources"] = previous | fresh["sources"]
+    history = old.get("revisions", [])
+    if changes:
+        history = [*history, {"detected": datetime.now(UTC).isoformat(timespec="minutes"), "changes": changes}]
+    if history:
+        fresh.update(published=old.get("published", old["date"]), revisions=history)
+
+
 def entry(uid, date, original, text, is_help=False):
     products, topic = classify(original, text, is_help)
     tags = list(dict.fromkeys(TERMS.findall(original + " " + text)))[:5]
@@ -127,6 +168,7 @@ def entry(uid, date, original, text, is_help=False):
         summary = "官方已發布更新，繁中摘要待補。"
     item = dict(id=uid, date=date, products=products, topic=topic, original=original,
                 version=version, title=title, summary=summary, points=[], pending=True)
+    item["sources"] = {"說明中心" if is_help else "官方日誌": fingerprint(text)}
     if version:
         setting_terms = {"config.toml": r"\bconfig\.toml\b", "AGENTS.md": r"\bAGENTS\.md\b",
                          "功能旗標": r"\bfeatures\.\w+|/experimental\b|\bexperimental flags?\b"}
@@ -155,6 +197,8 @@ def parse_rss(raw):
         text = node.findtext("{*}encoded", "")
         # CLI release HTML includes a large list of contributor links after the notes.
         text = text.split("<h2>Changelog</h2>")[0] or text
+        if uid in items or not text.strip():
+            raise ValueError(f"重複 RSS 或缺少公告內容 {uid}")
         items[uid] = entry(uid, date, title, text)
     if not items or not any(x["version"] for x in items.values()):
         raise ValueError("找不到 Codex CLI 更新，請確認 RSS")
@@ -213,7 +257,10 @@ def combine(raw_rss, raw_help):
             key = (date, slug(title))
             uid = ALIASES.get((date, title)) or index.get(key) or f"help-{date}-{key[1]}"
             if uid in items:
+                if "help" in items[uid]:
+                    raise ValueError(f"說明中心公告重複 {uid}")
                 items[uid]["help"] = title
+                items[uid]["sources"]["說明中心"] = fingerprint(" ".join(body))
                 if "ChatGPT" not in items[uid]["products"]:
                     items[uid]["products"].insert(0, "ChatGPT")
             else:
@@ -248,21 +295,51 @@ def published_history():
 
 
 def validate(items):
-    ids = set()
+    ids, versions, titles = set(), set(), set()
+    tomorrow = (datetime.now(UTC) + timedelta(days=1)).date().isoformat()
     for x in items:
         key = x["id"]
         if not re.fullmatch(r"[\w-]+", key, re.ASCII) or key in ids:
             raise ValueError(f"識別碼重複或格式錯誤 {key}")
         ids.add(key)
         datetime.strptime(x["date"], "%Y-%m-%d")
+        if not "2022-01-01" <= x["date"] <= tomorrow or len(x["date"]) != 10:
+            raise ValueError(f"公告日期異常 {key}")
+        title = (x["date"], x["original"].strip().casefold())
+        if title in titles or (x["version"] and x["version"] in versions):
+            raise ValueError(f"標題或版本重複 {key}")
+        titles.add(title)
+        versions.add(x["version"])
+        if x["topic"] == "CLI" and not x["version"]:
+            raise ValueError(f"缺少 CLI 版本 {key}")
         if x["version"] and not re.fullmatch(r"\d+(?:\.\d+){1,3}", x["version"]):
             raise ValueError(f"版本格式錯誤 {key}")
         if (not x["products"] or set(x["products"]) - {"Codex", "ChatGPT"}
                 or x["topic"] not in TOPICS or not x["original"]
-                or not x["title"] or not x["summary"] or not isinstance(x["points"], list)):
+                or not x["title"].strip() or not x["summary"].strip() or not isinstance(x["points"], list)
+                or not isinstance(x["pending"], bool)):
             raise ValueError(f"內容格式錯誤 {key}")
+        copy = " ".join([x["title"], x["summary"], *x["points"]])
+        bad = re.search(r"设置|默认|发布|用户|软件|问题|修复|开发|优化|数据|网络|軟件|默認|文件夾|數據庫|代碼庫|用戶(?!端)|日志", copy)
+        if bad or ("摘要待補" in copy and not x["pending"]):
+            raise ValueError(f"請檢查繁中用語或待補標記 {key} {bad[0] if bad else ''}")
     if not ids:
         raise ValueError("沒有可發布的資料")
+
+
+def check_coverage(previous, incoming):
+    """Detect truncated sources and dropped CLI entries within the observed date window."""
+    validate(list(incoming.values()))
+    for source in ("官方日誌", "說明中心"):
+        old = [x for x in previous if source in x.get("sources", {})]
+        new = [x for x in incoming.values() if source in x.get("sources", {})]
+        if not new or len(new) < len(old) * 0.75:
+            raise ValueError(f"{source} 公告數異常，請檢查擷取格式")
+        if source == "官方日誌":
+            floor = min(x["date"] for x in new)
+            missing = [x["version"] for x in old if x["version"] and x["date"] >= floor and x["id"] not in incoming]
+            if missing:
+                raise ValueError("來源缺少已有的 CLI 版本 " + ", ".join(missing))
 
 
 def merge(previous, current):
@@ -283,6 +360,8 @@ def merge(previous, current):
                 fresh[field] = old[field]
             if old.get("help"):
                 fresh.setdefault("help", old["help"])
+        if old:
+            track_changes(old, fresh)
         records[uid] = fresh
     items = sorted(records.values(), key=lambda x: x["date"], reverse=True)
     validate(items)
@@ -384,6 +463,7 @@ def main():
     health = None
     if args.review:
         incoming = combine(download(LEARN + "/rss.xml"), download(HELP))
+        check_coverage(items, incoming)
         health = prepare_review(items, incoming, ROOT / ".cache/proposal")
     if args.retain_published:
         if not args.refresh:
@@ -392,6 +472,7 @@ def main():
         items += [x for x in published_history() if x["id"] not in local]
     if args.refresh:
         fresh = combine(download(LEARN + "/rss.xml"), download(HELP))
+        check_coverage(items, fresh)
         items = merge(items, fresh)
         write_archive(ARCHIVE, items)
     if not args.review:

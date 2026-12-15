@@ -131,5 +131,9 @@
   get('#reset').click();
   change('#feed-kind', 'important');
   check(get('#feed-link').value.endsWith('feed-important.xml'), 'targeted feed');
+  const sample = card({ ...rows[0], published: '2026-01-01',
+    revisions: [{ detected: stamp, changes: ['官方日誌 · 修改問題修正'] }] });
+  check(sample.querySelector('.revision-history').textContent.includes('初次發布 2026-01-01') &&
+    sample.textContent.includes('修改問題修正'), 'source revisions');
   return 'passed';
 })()

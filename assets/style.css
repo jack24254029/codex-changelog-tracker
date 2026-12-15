@@ -316,3 +316,6 @@ body:has(dialog[open]) {overflow:hidden}
 #reload {color:var(--warm-ink);background:var(--warm);padding:8px 15px;border-radius:8px;font-size:14px;margin-top:15px}
 footer {flex-wrap:wrap}
 #install {color:var(--warm-ink)}
+
+.revision-history { padding: 10px 0; font-size: .88rem; overflow-wrap: anywhere; }
+.revision-history summary { cursor: pointer; font-weight: 650; }

@@ -90,6 +90,38 @@ class SyncTests(unittest.TestCase):
         get.return_value = sync.ARCHIVE.read_bytes()
         self.assertGreater(len(sync.published_history()), 0)
 
+    def test_revisions_preserve_copy_and_separate_sources(self):
+        rows = sync.combine(RSS, HELP)
+        row = rows["codex-chat"]
+        row.update(summary="校訂過的繁中摘要", pending=False)
+        new = sync.combine(RSS, HELP.replace(b"one place</h2>", b"one place</h2><p>new text</p>"))
+        result = sync.merge(list(rows.values()), new)
+        updated = next(x for x in result if x["id"] == "codex-chat")
+        self.assertEqual(updated["summary"], row["summary"])
+        self.assertEqual(updated["revisions"][0]["changes"], ["說明中心 · 新增內文"])
+        self.assertEqual(sync.merge(result, new), result)
+        new["codex-chat"]["date"] = "2026-12-13"
+        changed = next(x for x in sync.merge(result, new) if x["id"] == "codex-chat")
+        self.assertEqual(changed["published"], "2026-12-14")
+        self.assertEqual(len(changed["revisions"]), 2)
+        self.assertEqual(sync.fingerprint("a <b>b</b>"), sync.fingerprint(" a  b "))
+
+    def test_quality_and_coverage(self):
+        incoming = sync.combine(RSS, HELP)
+        previous = list(incoming.values())
+        for field, value in [("date", "2999-01-01"), ("version", ""), ("summary", " "),
+                             ("summary", "默认设置"), ("summary", "軟件")]:
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                sync.validate([dict(previous[0], **{field: value})])
+        with self.assertRaises(ValueError):
+            sync.validate([previous[0], dict(previous[0], id="other", original="Another CLI version")])
+        with self.assertRaises(ValueError):
+            sync.check_coverage(previous, {k: v for k, v in incoming.items() if not v["version"]})
+        with self.assertRaises(ValueError):
+            sync.combine(RSS.replace(b"codex-chat", b"github-release-42"), HELP)
+        with self.assertRaises(ValueError):
+            sync.combine(RSS.replace(b"Windows and MCP fixes", b""), HELP)
+
     def test_real_archive_and_feed(self):
         archive = sync.read_archive(sync.ARCHIVE)
         rows = archive["items"]
