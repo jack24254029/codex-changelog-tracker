@@ -8,8 +8,10 @@ import subprocess
 from pathlib import Path
 
 if __package__:
+    from . import resets
     from .sync import decode_archive, read_archive, write_archive
 else:
+    import resets
     from sync import decode_archive, read_archive, write_archive
 
 REPOSITORY = "jack24254029/codex-changelog-tracker"
@@ -35,6 +37,10 @@ def automation_pr(pulls):
     return pr
 
 
+def same_resets(left, right):
+    return all(left[key] == right[key] for key in ("items", "scheduled"))
+
+
 def propose():
     if (os.environ.get("GITHUB_REPOSITORY") != REPOSITORY
             or os.environ.get("GITHUB_REF") != "refs/heads/main"
@@ -45,7 +51,9 @@ def propose():
         raise RuntimeError("main 已更新，請從新版重新執行")
     archive = read_archive(PROPOSAL / "updates.js")
     candidate = archive["items"]
-    if candidate == read_archive(Path("assets/updates.js"))["items"]:
+    reset_candidate = resets.read(PROPOSAL / resets.ARCHIVE.name)
+    reset_current = resets.read()
+    if candidate == read_archive(Path("assets/updates.js"))["items"] and same_resets(reset_candidate, reset_current):
         print("內容未變更，不建立 PR")
         return
     pr = automation_pr(json.loads(run("gh", "pr", "list", "--state", "open", "--base", "main",
@@ -67,8 +75,16 @@ def propose():
                     and row["revisions"][-1]["changes"] == old["revisions"][-1]["changes"]):
                 restored = True
                 row["revisions"][-1]["detected"] = old["revisions"][-1]["detected"]
-        if existing == candidate:
+        reset_existing = resets.decode(run("git", "show", previous + ":assets/reset-data.js"))
+        # A changelog-only run may have failed to reach Codex Resets.
+        # Preserve any outstanding reset proposal while allowing the changelog to advance.
+        if same_resets(reset_candidate, reset_current):
+            reset_candidate = reset_existing
+        if existing == candidate and same_resets(reset_candidate, reset_existing):
             print("相同更新已在審核中")
+            return
+        if {x["id"] for x in reset_existing["items"]} - {x["id"] for x in reset_candidate["items"]}:
+            print("保留資料 PR 內尚待審核的重置紀錄")
             return
         authors = run("git", "log", "--format=%ae", head + ".." + previous).splitlines()
         if not authors or set(authors) != {AUTHOR} or not {x["id"] for x in existing} <= {x["id"] for x in candidate}:
@@ -77,22 +93,25 @@ def propose():
         if subprocess.run(["git", "merge-base", "--is-ancestor", head, previous]).returncode:
             print("main 已前進，保留既有 PR 待人工處理")
             return
+        if same_resets(reset_existing, reset_candidate):
+            resets.write(PROPOSAL / resets.ARCHIVE.name, reset_existing)
         if restored:
             write_archive(PROPOSAL / "updates.js", candidate, archive["synced"])
         run("git", "switch", "-c", branch, previous)
     else:
         branch = PREFIX + str(int(os.environ["GITHUB_RUN_ID"]))
         run("git", "switch", "-c", branch)
-    for name, target in [("updates.js", "assets/updates.js"), ("feed.xml", "feed.xml")]:
-        shutil.copyfile(PROPOSAL / name, target)
-    run("git", "add", "--", "assets/updates.js", "feed.xml")
+    targets = ("assets/updates.js", "feed.xml", "assets/reset-data.js")
+    for target in targets:
+        shutil.copyfile(PROPOSAL / Path(target).name, target)
+    run("git", "add", "--", *targets)
     run("git", "-c", "user.name=github-actions[bot]", "-c", "user.email=" + AUTHOR, "commit",
-        "-m", "chore(data): 同步官方更新日誌", "-m", "整理公開的 Codex 與 ChatGPT 變更，供人工複核。")
+        "-m", "chore(data): 更新日誌與重置紀錄", "-m", "整理公開日誌或 Codex Resets 異動，供人工複核。")
     run("git", "push", "origin", "HEAD:refs/heads/" + branch)
     if not pr:
         print(run("gh", "pr", "create", "--base", "main", "--head", branch,
-                  "--title", "同步 Codex 與 ChatGPT 官方更新",
-                  "--body", "請先核對分類與摘要。如 GitHub 顯示 Approve workflows to run，請先允許 CI 執行。"
+                  "--title", "同步更新日誌與額度重置資料",
+                  "--body", "請先核對分類、摘要及來源。重置紀錄由 Codex Resets（https://codex-resets.com/）提供，請比對原文及兌換方式。如 GitHub 顯示 Approve workflows to run，請先允許 CI 執行。"
                   "等待驗證完成後再由維護者合併，合併前不會公開新文章。"))
 
 

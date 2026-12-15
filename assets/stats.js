@@ -38,15 +38,17 @@ function browseStats(filters) {
   applyFilters(new URLSearchParams(filters).toString());
 }
 
-function renderCalendar(list, data, year, scope) {
+function renderCalendar(list, data, year, scope, options = {}) {
   const first = Date.UTC(+year, 0, 1);
   const end = Date.UTC(+year + 1, 0, 1);
   const offset = new Date(first).getUTCDay();
   const scroll = node('div', 'calendar-scroll');
   const grid = node('div', 'heat-grid');
   const hint = node('p', 'heat-hint', '點選有更新的日期可查看公告。');
-  const legend = node('div', 'heat-legend', '則數');
-  for (let i = 0; i <= 4; i++) legend.append(node('i', 'level-' + i), i === 4 ? '4+' : String(i));
+  const legend = options.legend || node('div', 'heat-legend', '則數');
+  if (!options.legend) {
+    for (let i = 0; i <= 4; i++) legend.append(node('i', 'level-' + i), i === 4 ? '4+' : String(i));
+  }
   for (const [day, index] of [['一', 3], ['三', 5], ['五', 7]]) {
     const label = node('span', 'week-label', day);
     label.style.gridArea = index + ' / 1';
@@ -65,10 +67,11 @@ function renderCalendar(list, data, year, scope) {
     cell.style.gridArea = (i % 7 + 2) + ' / ' + col;
     cell.dataset.date = date;
     cell.title = date + ' · ' + value + ' 則更新';
+    if (value && options.decorate) options.decorate(cell, date);
     cell.onmouseenter = cell.onfocus = () => { hint.textContent = cell.title; };
     if (value) {
       cell.setAttribute('aria-label', cell.title);
-      cell.onclick = () => browseStats({ day: date, product: scope });
+      cell.onclick = () => options.select ? options.select(date) : browseStats({ day: date, product: scope });
     }
     grid.append(cell);
   }

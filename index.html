@@ -14,16 +14,19 @@
   <link rel="stylesheet" href="./assets/style.css">
   <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') || 'light' } catch {}</script>
   <script defer src="./assets/updates.js"></script>
+  <script defer src="./assets/reset-data.js"></script>
   <script defer src="./assets/reader.js"></script>
   <script defer src="./assets/guide.js"></script>
   <script defer src="./assets/personal.js"></script>
   <script defer src="./assets/upgrade.js"></script>
   <script defer src="./assets/stats.js"></script>
+  <script defer src="./assets/resets.js"></script>
   <script defer src="./assets/app.js"></script>
   <script defer src="./assets/site.js"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="definitions" aria-hidden="true">
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.6 7.4M3 5v6h6M12 7v5l3 2"/></symbol>
     <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M8 16v-4m5 4V5m5 11V9"/></symbol>
     <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
     <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.7 14.2A9 9 0 0 1 9.8 3.3a9 9 0 1 0 10.9 10.9z"/></symbol>
@@ -128,6 +131,7 @@
           <button id="compare"><svg><use href="#i-compare"/></svg>CLI 版本比較</button>
         </div>
       </div>
+      <section id="reset-summary" aria-label="Codex 額度重置" hidden></section>
       <button id="reload" hidden>有新版日誌，重新整理</button>
       <p id="storage-note" hidden>瀏覽器未開放本機儲存，這次的閱讀與收藏紀錄只會保留到關閉頁面。</p>
       <div class="layout">
@@ -148,7 +152,7 @@
       </div>
     </div>
   </main>
-  <footer class="wrap"><span>v1.7 · 非官方繁體中文整理 · 內容以 OpenAI 公告為準</span>
+  <footer class="wrap"><span>v1.8 · 非官方繁體中文整理 · 內容以 OpenAI 公告為準</span>
     <button id="install" hidden>安裝到裝置</button><a href="#top">回到頂端 <svg><use href="#i-up"/></svg></a></footer>
   <dialog id="report" aria-labelledby="report-title">
     <div class="report-top"><h2 id="report-title"></h2><button id="dismiss" aria-label="關閉"><svg><use href="#i-x"/></svg></button></div>
