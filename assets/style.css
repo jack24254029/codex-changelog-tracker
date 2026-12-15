@@ -218,3 +218,61 @@ footer a {white-space:nowrap}
   .switch button {padding:0 6px}
   nav {gap:13px}
 }
+
+/* Reading controls and reports */
+.toolbar {border-bottom:0;padding-bottom:12px}
+.reading-bar,.reading-filters,.reports,.tags,.report-top,#report-controls {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.reading-bar,.report-top {justify-content:space-between}
+.reading-bar {padding-bottom:15px;border-bottom:1px solid var(--line);font-size:14px;color:var(--body)}
+.reading-bar button,.tags button {padding:7px 11px;border-radius:8px;gap:6px}
+.reading-bar button:hover,.tags button,.report-item:hover {background:var(--soft)}
+.reading-bar button[aria-pressed=true],.impact,.unread {background:var(--warm);color:var(--warm-ink)}
+.reading-bar svg,.bookmark svg {width:17px;height:17px}
+.reading-bar button[aria-pressed=true] svg,.bookmark[aria-pressed=true] svg {fill:currentColor}
+#unread span,#saved span {font-size:12px;font-weight:600}
+#mark-all,#storage-note {font-size:13px;color:var(--warm-ink)}
+.reports {gap:4px}
+.reports button {font-weight:550}
+.entry {position:relative}
+.bookmark {position:absolute;top:15px;right:48px;justify-content:center;width:36px;height:36px;color:var(--muted);border-radius:50%}
+.bookmark[aria-pressed=true],.bookmark:hover {color:var(--accent);background:var(--warm)}
+.impact,.unread {font-weight:550;font-size:12px;padding:2px 6px;border-radius:5px}
+.labels {padding-right:36px}
+.tags {gap:6px;font-size:13px;margin:0 0 13px}
+.tags button {padding:3px 9px}
+#report {width:min(660px,92vw);max-height:84dvh;border:1px solid var(--line);padding:0;border-radius:17px;color:var(--ink);background:var(--panel);overscroll-behavior:contain}
+#report::backdrop {background:#17141c80}
+body:has(dialog[open]) {overflow:hidden}
+.report-top {position:sticky;top:0;background:var(--panel);padding:15px 22px;border-bottom:1px solid var(--line)}
+.report-top h2 {font-size:20px}
+#dismiss {padding:8px}
+#report-controls,#report-list {padding:18px 22px}
+#report-controls {background:var(--bg);gap:12px}
+#report-controls label {flex:1 1 140px;color:var(--muted);font-size:13px;min-width:0}
+#report-controls label:has(#week) {flex-basis:235px}
+#report-controls select {display:block;width:100%;height:40px;border:1px solid var(--line);border-radius:8px;padding:0 8px;margin-top:5px;background:var(--panel);color:var(--ink);font-size:15px}
+#report-list {font-size:14px;color:var(--body)}
+#report-list>a {color:var(--warm-ink)}
+.report-info {margin:5px 0 16px}
+#report-list h3 {background:var(--soft);padding:7px 12px;font-size:14px;border-radius:6px;margin-top:14px}
+.report-item {display:grid;width:100%;gap:5px;padding:15px 10px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.report-item strong {color:var(--ink);font-size:16px}
+.report-item small {color:var(--muted);font-size:12px}
+#filters {max-height:min(460px,72dvh);overflow:auto}
+@media(max-width:840px){
+  .reading-bar {font-size:13px;gap:4px}
+  .reading-filters,.reports {gap:3px}
+  .reading-bar button {padding:8px}
+}
+@media(max-width:720px) {
+  .reading-bar {justify-content:center;padding-bottom:10px}
+  .toolbar {padding-bottom:8px}
+  .reading-filters,.reports {width:100%;justify-content:space-around}
+  .reports {border-top:1px solid var(--line);padding-top:4px}
+  .bookmark {top:9px;right:36px}
+  .labels {padding-right:58px}
+  #report-controls,#report-list {padding:14px}
+  .report-top {padding:10px 14px}
+  .actions {column-gap:13px}
+  #filters {max-height:58dvh}
+}

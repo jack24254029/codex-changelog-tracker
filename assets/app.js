@@ -4,12 +4,20 @@ const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
 const icon = name => '<svg aria-hidden="true"><use href="#i-' + name + '"/></svg>';
 const { items, synced } = window.CHANGELOG;
+// Older Pages caches can briefly serve an archive predating topic metadata.
+for (const row of items) {
+  row.tags ??= [];
+  row.kind ??= '版本與公告';
+}
 const home = 'https://jack24254029.github.io/codex-changelog-tracker/';
 const learn = 'https://learn.chatgpt.com/docs/changelog#';
 const help = 'https://help.openai.com/en/articles/6825453-chatgpt-release-notes';
 const pageSize = 24;
 let product = '', month = '', limit = pageSize, expandAll = false;
 let opened = new Set(), matches = [];
+const readingFilters = { important: false, unread: false, saved: false };
+const reader = loadReader(items, () => localStorage, () => { $('#storage-note').hidden = false; });
+setupReadingTools();
 
 function node(tag, className, text) {
   const el = document.createElement(tag);
@@ -104,6 +112,10 @@ function card(x) {
     labels.append(badge);
   }
   labels.append(node('span', 'category', x.topic));
+  if (x.impact) labels.append(node('span', 'impact', x.impact));
+  const unread = node('span', 'unread', '未讀');
+  unread.hidden = !reader.unread.has(x.id);
+  labels.append(unread);
   if (x.pending) labels.append(node('span', 'pending', '摘要待補'));
   summary.append(labels, node('strong', '', x.title), node('span', 'description', x.summary));
   summary.insertAdjacentHTML('beforeend', icon('chevron'));
@@ -115,6 +127,15 @@ function card(x) {
     x.points.forEach(point => ul.append(node('li', '', point)));
     detail.append(ul);
   }
+  if (x.tags.length) {
+    const tags = node('div', 'tags');
+    for (const tag of x.tags) {
+      const tagButton = node('button', '', '#' + tag);
+      tagButton.onclick = () => { $('#tag').value = tag; render(); $('#browse').scrollIntoView(); };
+      tags.append(tagButton);
+    }
+    detail.append(tags);
+  }
   detail.append(node('p', 'original', '原文標題　' + x.original));
   const actions = node('div', 'actions');
   if (!x.id.startsWith('help-')) actions.append(source('官方日誌', learn + x.id));
@@ -125,14 +146,39 @@ function card(x) {
   link.onclick = () => copy((location.protocol === 'file:' ? home : location.href.split('#')[0]) + '#' + x.id);
   actions.append(link);
   detail.append(actions);
-  article.append(summary, detail);
+  const bookmark = node('button', 'bookmark');
+  bookmark.innerHTML = icon('bookmark');
+  const mark = node('button', 'mark');
+  function refresh() {
+    const saved = reader.saved.has(x.id);
+    bookmark.setAttribute('aria-pressed', String(saved));
+    bookmark.title = saved ? '取消收藏' : '加入收藏';
+    bookmark.setAttribute('aria-label', bookmark.title + ' ' + x.title);
+    unread.hidden = !reader.unread.has(x.id);
+    mark.textContent = unread.hidden ? '標為未讀' : '標為已讀';
+  }
+  function change(set, filter) {
+    if (set.has(x.id)) set.delete(x.id);
+    else set.add(x.id);
+    reader.persist();
+    if (readingFilters[filter] && !set.has(x.id)) render();
+    else { refresh(); syncReadingTools(); }
+  }
+  bookmark.onclick = () => change(reader.saved, 'saved');
+  mark.onclick = () => change(reader.unread, 'unread');
+  actions.insertBefore(mark, link);
+  refresh();
+  article.append(summary, bookmark, detail);
   function toggle(open) {
     summary.setAttribute('aria-expanded', String(open));
     detail.hidden = !open;
   }
   toggle(opened.has(x.id));
   summary.onclick = () => {
-    if (detail.hidden) opened.add(x.id);
+    if (detail.hidden) {
+      opened.add(x.id);
+      if (!readingFilters.unread && reader.unread.has(x.id)) change(reader.unread, 'unread');
+    }
     else opened.delete(x.id);
     toggle(opened.has(x.id));
     updateExpand();
@@ -191,6 +237,7 @@ function showFilters() {
   const chips = [
     [month && dateLabel(month), () => { month = ''; }],
     [$('#day').value, () => { $('#day').value = ''; }],
+    [$('#tag').value && '#' + $('#tag').value, () => { $('#tag').value = ''; }],
     [$('#topic').value, () => { $('#topic').value = ''; }],
     [$('#sort').value === 'asc' && '由舊到新', () => { $('#sort').value = 'desc'; }],
   ];
@@ -234,12 +281,17 @@ function showEntries() {
 
 const normalize = str => str.normalize('NFKC').toLowerCase();
 const indexed = items.map(x => [x, normalize([x.original, x.title, x.summary, ...x.points,
-  ...x.products, x.date, x.topic, x.version].join(' '))]);
+  ...x.products, ...x.tags, x.impact, x.date, x.topic, x.version].join(' '))]);
 function render() {
   const terms = normalize($('#search').value.trim()).split(/\s+/);
   const date = $('#day').value || month;
   const type = $('#topic').value;
+  const tag = $('#tag').value;
   const pool = indexed.filter(([x, text]) => (!product || x.products.includes(product))
+    && (!readingFilters.important || x.impact)
+    && (!readingFilters.saved || reader.saved.has(x.id))
+    && (!readingFilters.unread || reader.unread.has(x.id))
+    && (!tag || x.tags.includes(tag))
     && (!type || type === x.topic) && terms.every(term => text.includes(term))).map(([x]) => x);
   matches = pool.filter(x => x.date.startsWith(date));
   if ($('#sort').value === 'asc') matches.reverse();
@@ -249,13 +301,15 @@ function render() {
   $('#clear-query').hidden = !$('#search').value;
   $('kbd').hidden = !$('#clear-query').hidden;
   $('#result').textContent = '符合條件的更新共 ' + matches.length + ' 則';
+  syncReadingTools();
   showFilters();
   showMonths(pool);
   showEntries();
 }
 
 function reset() {
-  product = month = $('#search').value = $('#day').value = $('#topic').value = '';
+  for (const key of Object.keys(readingFilters)) readingFilters[key] = false;
+  product = month = $('#tag').value = $('#search').value = $('#day').value = $('#topic').value = '';
   $('#sort').value = 'desc';
   closeMenus();
   render();
@@ -268,7 +322,7 @@ $('#expand').onclick = () => {
 $('#more').onclick = () => { limit += pageSize; showEntries(); };
 $('#search').oninput = render;
 $('#clear-query').onclick = () => { $('#search').value = ''; render(); $('#search').focus(); };
-$('#topic').onchange = $('#sort').onchange = render;
+$('#tag').onchange = $('#topic').onchange = $('#sort').onchange = render;
 $('#day').onchange = () => { month = ''; render(); };
 $('#mobile-date').onchange = e => pickMonth(e.target.value);
 for (const btn of $$('[data-product]')) btn.onclick = () => { product = btn.dataset.product; render(); };
@@ -281,6 +335,7 @@ function followHash() {
   month = target.date.slice(0, 7);
   render();
   limit = Math.max(pageSize, matches.indexOf(target) + 1);
+  if (reader.unread.delete(id)) { reader.persist(); syncReadingTools(); }
   opened.add(id);
   showEntries();
   document.getElementById(id).scrollIntoView({ block: 'center' });
