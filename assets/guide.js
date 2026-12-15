@@ -11,7 +11,7 @@ function filterLink() {
   return home + '#filters?' + params;
 }
 
-function applyFilters(fragment) {
+function applyFilters(fragment, local = null, scroll = true) {
   const params = new URLSearchParams(fragment);
   reset();
   if (['Codex', 'ChatGPT'].includes(params.get('product'))) product = params.get('product');
@@ -25,8 +25,13 @@ function applyFilters(fragment) {
   if (params.get('order') === 'asc') $('#sort').value = 'asc';
   readingFilters.important = params.get('important') === '1';
   $('#pending').checked = params.get('pending') === '1';
+  if (local) {
+    readingFilters.saved = local.saved === true;
+    readingFilters.unread = local.unread === true;
+    following = local.following === true;
+  }
   render();
-  $('#browse').scrollIntoView();
+  if (scroll) $('#browse').scrollIntoView();
 }
 
 const docs = 'https://learn.chatgpt.com/docs/';

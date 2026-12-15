@@ -16,6 +16,7 @@
   <script defer src="./assets/updates.js"></script>
   <script defer src="./assets/reader.js"></script>
   <script defer src="./assets/guide.js"></script>
+  <script defer src="./assets/personal.js"></script>
   <script defer src="./assets/app.js"></script>
   <script defer src="./assets/site.js"></script>
 </head>
@@ -111,6 +112,7 @@
       </section>
       <div class="reading-bar">
         <div class="reading-filters" role="group" aria-label="閱讀篩選">
+          <button id="profile"><svg><use href="#i-filter"/></svg>追蹤中心</button>
           <button id="important" aria-pressed="false"><svg><use href="#i-important"/></svg>重大更新</button>
           <button id="unread" aria-pressed="false"><svg><use href="#i-mail"/></svg>未讀 <span></span></button>
           <button id="saved" aria-pressed="false"><svg><use href="#i-bookmark"/></svg>收藏 <span></span></button>
@@ -142,7 +144,7 @@
       </div>
     </div>
   </main>
-  <footer class="wrap"><span>v1.4 · 非官方繁體中文整理 · 內容以 OpenAI 公告為準</span>
+  <footer class="wrap"><span>v1.5 · 非官方繁體中文整理 · 內容以 OpenAI 公告為準</span>
     <button id="install" hidden>安裝到裝置</button><a href="#top">回到頂端 <svg><use href="#i-up"/></svg></a></footer>
   <dialog id="report" aria-labelledby="report-title">
     <div class="report-top"><h2 id="report-title"></h2><button id="dismiss" aria-label="關閉"><svg><use href="#i-x"/></svg></button></div>

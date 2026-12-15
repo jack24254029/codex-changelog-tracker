@@ -135,5 +135,42 @@
     revisions: [{ detected: stamp, changes: ['官方日誌 · 修改問題修正'] }] });
   check(sample.querySelector('.revision-history').textContent.includes('初次發布 2026-01-01') &&
     sample.textContent.includes('修改問題修正'), 'source revisions');
+  get('#profile').click();
+  get('.watch-group input[value="Codex"]').click();
+  get('.watch-group input[value="CLI"]').click();
+  get('.watch-group input[value="AGENTS.md"]').click();
+  get('#view-watch').click();
+  const expectedWatch = rows.filter(x => x.products.includes('Codex') && x.topic === 'CLI' && x.settings?.includes('AGENTS.md'));
+  check(expectedWatch.length && get('.entry').id === expectedWatch[0].id, 'watch intersection');
+  check(!filterLink().includes('AGENTS') && !filterLink().includes('following'), 'watch privacy');
+  get('#profile').click();
+  all('.guide-tabs button')[1].click();
+  get('#preset-name').value = '我的 CLI';
+  get('#report-list button').click();
+  change('#start-page', 'preset:我的 CLI');
+  get('#dismiss').click();
+  get('#reset').click();
+  check(loadHome() && get('.entry').id === expectedWatch[0].id, 'home preset');
+  get('#profile').click();
+  all('.guide-tabs button')[1].click();
+  get('.preset-row .text-action').click();
+  check(!loadHome(), 'remove start preset');
+  all('.guide-tabs button')[0].click();
+  get('#report-list .text-action').click();
+  all('.guide-tabs button')[2].click();
+  check(get('.report-item') && get('#report').scrollWidth <= get('#report').clientWidth, 'reading history');
+  all('.guide-tabs button')[3].click();
+  check(get('.backup-file') && get('#report').scrollWidth <= get('#report').clientWidth, 'backup controls');
+  get('#dismiss').click();
+  get('#reset').click();
+  const before = readingBackup();
+  let rejected = false;
+  try { importReading('{"format":"changelog-reading-v1","saved":[],"recent":[42]}'); } catch { rejected = true; }
+  check(rejected && before === readingBackup(), 'invalid backup preserves records');
+  check(importReading(before) === 0, 'reimport deduplicates');
+  check(importReading(JSON.stringify({ format: 'changelog-reading-v1',
+    saved: [rows[0].id, rows[0].id, 'ignored'], recent: [] })) === 1, 'merge backup');
+  get('.bookmark').click();
+  check(markdownEntries(rows.slice(0, 1)).includes(home + '#' + rows[0].id), 'summary links');
   return 'passed';
 })()

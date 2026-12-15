@@ -12,16 +12,24 @@ function loadReader(rows, storage, unavailable) {
   const unread = new Set(Array.isArray(old?.unread) ? old.unread : []);
   const saved = new Set(Array.isArray(old?.saved) ? old.saved : []);
   ids.forEach(id => { if (!known.has(id)) unread.add(id); });
+  const recent = [...new Set(Array.isArray(old?.recent) ? old.recent.filter(id => ids.includes(id)) : [])];
+  const profile = readProfile(old?.profile);
+  function record(id) {
+    const index = recent.indexOf(id);
+    if (index >= 0) recent.splice(index, 1);
+    recent.unshift(id);
+    persist();
+  }
   const previousVisit = old?.visited;
   const visited = new Date().toISOString();
   function persist() {
-    const record = { visited, known: ids, unread: [...unread], saved: [...saved] };
+    const record = { visited, known: ids, unread: [...unread], saved: [...saved], recent, profile };
     try {
       storage().setItem(key, JSON.stringify(record));
     } catch { unavailable(); }
   }
   persist();
-  return { unread, saved, persist, previousVisit };
+  return { unread, saved, recent, record, profile, persist, previousVisit };
 }
 
 function monday(date) {

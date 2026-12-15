@@ -319,3 +319,27 @@ footer {flex-wrap:wrap}
 
 .revision-history { padding: 10px 0; font-size: .88rem; overflow-wrap: anywhere; }
 .revision-history summary { cursor: pointer; font-weight: 650; }
+
+/* Personal tracking */
+.watch-group { display:flex; flex-wrap:wrap; gap:6px; margin:14px 0; padding:0; border:0; min-width:0; }
+.watch-group legend { font-weight:650; color:var(--ink); margin-bottom:5px; }
+.watch-group label { cursor:pointer; display:flex; align-items:center; gap:6px; padding:6px 9px; border-radius:8px; border:1px solid var(--line); }
+.watch-group input { margin:0; accent-color:var(--accent); }
+.watch-group label:has(:checked) { background:var(--warm); border-color:var(--accent); color:var(--warm-ink); }
+.text-action { padding:6px 10px; color:var(--muted); flex-shrink:0; }
+.preset-name,.backup-file { width:100%; display:block; padding:10px; border-radius:8px; border:1px solid var(--line); margin:10px 0; }
+.preset-row { display:flex; justify-content:space-between; gap:8px; border-top:1px solid var(--line); padding:6px 0; }
+.preset { overflow-wrap:anywhere; color:var(--warm-ink); font-weight:600; }
+@media(max-width:1000px) {
+  .reading-filters,.reports { justify-content:center; width:100%; }
+}
+@media(max-width:530px) {
+  .reading-filters,.reports { justify-content:space-around; }
+  .reading-filters button { padding:8px 3px; gap:3px; }
+  #profile svg { display:none; }
+}
+@media(max-width:374px) {
+  .reading-filters svg { display:none; }
+}
+.watch-actions { position:sticky; bottom:0; padding-top:8px; background:var(--panel); border-top:1px solid var(--line); }
+.watch-actions button { font-size:13px; }
