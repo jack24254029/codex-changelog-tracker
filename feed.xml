@@ -1,0 +1,359 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss version="2.0">
+  <channel>
+    <title>Codex 與 ChatGPT 更新日誌</title>
+    <link>https://jack24254029.github.io/codex-changelog-tracker/</link>
+    <language>zh-TW</language>
+    <description>非官方繁體中文更新摘要</description>
+    <item>
+      <title>Chat 與 Work 整合到同一個對話</title>
+      <description>在 ChatGPT 裡，從提問、建立檔案到操作網頁都能在同一個對話完成。這次更新也讓 ChatGPT 和 Codex 開始共用使用額度。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#codex-2026-12-14-chat-and-work</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#codex-2026-12-14-chat-and-work</guid>
+      <pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Mac 版 ChatGPT 推出 Skydive</title>
+      <description>透過語音或文字指示 ChatGPT 操作 Mac，執行期間也能隨時調整指令。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#codex-2026-12-14-skydive</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#codex-2026-12-14-skydive</guid>
+      <pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Codex CLI 0.177.4</title>
+      <description>官方未列出更新細節，可前往 GitHub 查看這個版本的程式碼差異。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#github-release-479869332</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#github-release-479869332</guid>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Codex CLI 0.177.3｜預設模型改為 GPT-6.3 Astra</title>
+      <description>內建模型清單預設選用 GPT-6.3 Astra，Amazon Bedrock 與 Google Vertex AI 也能使用。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#github-release-478976751</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#github-release-478976751</guid>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Codex CLI 0.177.1</title>
+      <description>官方未列出更新細節，可前往 GitHub 查看這個版本的程式碼差異。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#github-release-477730322</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#github-release-477730322</guid>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Codex CLI 0.176.1</title>
+      <description>官方未列出更新細節，可前往 GitHub 查看這個版本的程式碼差異。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#github-release-477686533</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#github-release-477686533</guid>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Codex CLI 0.177.0｜在終端機搜尋外掛與切換任務</title>
+      <description>雲端對話可用 /plugins 搜尋已安裝的 ChatGPT 外掛。切換對話、側邊聊天與任務時，能保留即時輸出與編輯狀態。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#github-release-477503919</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#github-release-477503919</guid>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>ChatGPT 推出 GPT-6.3 Astra</title>
+      <description>新模型改善程式開發、視覺設計與分析能力，可用來將草圖轉成可操作的成果。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-11-gpt-6-3-astra-in-chatgpt</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-11-gpt-6-3-astra-in-chatgpt</guid>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>GPT-6.3 Astra 支援影片分析</title>
+      <description>可上傳螢幕錄影，詢問特定時間點的畫面或聲音。符合資格的 ChatGPT Work 和 Codex 使用者可陸續使用。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-11-analyze-uploaded-videos-with-gpt-6-3-astra</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-11-analyze-uploaded-videos-with-gpt-6-3-astra</guid>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>上傳音訊給 GPT-6.3 Astra 分析</title>
+      <description>ChatGPT Work 與 Codex 開始支援音訊理解，可請模型找出背景雜音干擾對話的位置。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-11-analyze-uploaded-audio-with-gpt-6-3-astra</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-11-analyze-uploaded-audio-with-gpt-6-3-astra</guid>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>ChatGPT Voice 預設改用 GPT-Live</title>
+      <description>進階和標準語音模式已退役，語音對話統一採用新的預設模型。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-11-advanced-and-standard-voice-retired-in-chatgpt</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-11-advanced-and-standard-voice-retired-in-chatgpt</guid>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>一次收合專案，快速找回最近看過的 PR</title>
+      <description>側邊欄可一次收合所有專案，只留下名稱。程式碼審查也能顯示最近開啟的合併請求。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#codex-2026-12-10-app</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#codex-2026-12-10-app</guid>
+      <pubDate>Thu, 10 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>iOS 支援朗讀任務回覆與分享檔案</title>
+      <description>雲端任務及符合條件的配對電腦可朗讀已完成的回覆。檔案檢視器也能直接分享檔案。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#codex-2026-12-10-mobile</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#codex-2026-12-10-mobile</guid>
+      <pubDate>Thu, 10 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>將 ChatGPT Images 設計製成商品</title>
+      <description>可使用在 ChatGPT 建立的圖片設計客製化禮物並下單。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-10-shop-your-chatgpt-images-designs-and-merchandise</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-10-shop-your-chatgpt-images-designs-and-merchandise</guid>
+      <pubDate>Thu, 10 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Codex CLI 0.175.0｜用指令碼執行雲端任務</title>
+      <description>codex exec --cloud 支援接續雲端對話並串流輸出 JSON。即使在子目錄執行 /diff，也能看到整個工作樹的變更。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#github-release-474571381</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#github-release-474571381</guid>
+      <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Health 加入檢驗資料連結與預約搜尋</title>
+      <description>支援連接 Labcorp 和 Quest Diagnostics 的檢驗結果，查看歷次紀錄的變化。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-09-connect-your-lab-results-and-find-healthcare-appointments-in-chatgpt</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-09-connect-your-lab-results-and-find-healthcare-appointments-in-chatgpt</guid>
+      <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>在 PR 留言中查看建議修改的範圍</title>
+      <description>審查者建議替換或刪除哪些行，現在能直接在留言中查看，也能複製建議內容。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#codex-2026-12-08-app</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#codex-2026-12-08-app</guid>
+      <pubDate>Tue, 08 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>透過電子郵件指派工作給 dot</title>
+      <description>可為 dot 建立專用信箱，轉寄討論串、附件或以副本方式交辦任務。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-08-email-your-dot</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-08-email-your-dot</guid>
+      <pubDate>Tue, 08 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>推出房仲工作外掛</title>
+      <description>Real Estate Agent 可協助住宅房仲準備物件行銷素材與比較房產資料。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-08-real-estate-agent-in-chatgpt</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-08-real-estate-agent-in-chatgpt</guid>
+      <pubDate>Tue, 08 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>拼字檢查與網站下載權限可自行設定</title>
+      <description>進階外觀設定新增拼字檢查開關。核准下載時，也能為該網站保留後續下載權限。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#codex-2026-12-04-app</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#codex-2026-12-04-app</guid>
+      <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Codex CLI 0.174.0｜從終端機開啟雲端對話</title>
+      <description>使用 codex --cloud 開始對話，或以 codex resume --cloud 接續。新對話可透過 --env 指定環境。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#github-release-468588976</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#github-release-468588976</guid>
+      <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Pro 版輸入預測結束測試</title>
+      <description>可在網頁或桌面按 Tab、手機按空白鍵採用下一句建議，送出前仍可修改。Codex 雲端對話正逐步開放。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-04-composer-predictions-for-chatgpt-pro</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-04-composer-predictions-for-chatgpt-pro</guid>
+      <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Tax Checkup 協助整理報稅資料</title>
+      <description>新增蒐集與整理報稅資訊的工作流程，可依已提供的資料產生估算。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-03-tax-checkup-in-chatgpt</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-03-tax-checkup-in-chatgpt</guid>
+      <pubDate>Thu, 03 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>在 ChatGPT 直接編輯外掛</title>
+      <description>持有編輯權限的人可以直接修改外掛設定，省去另開對話的步驟。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-03-edit-plugins-directly-in-chatgpt</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-03-edit-plugins-directly-in-chatgpt</guid>
+      <pubDate>Thu, 03 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Codex 逐步停用 GPT-5.6 Sol 與 Terra</title>
+      <description>多數使用者已無法從選單挑選這兩款模型。12 月 23 日起，在舊對話傳送下一則訊息時會自動切換模型。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#codex-2026-12-02-gpt-56-retirement</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#codex-2026-12-02-gpt-56-retirement</guid>
+      <pubDate>Wed, 02 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Codex CLI 0.173.0｜自訂終端機狀態列對齊方式</title>
+      <description>狀態列可置左、置中、置右或平均分散，Mermaid 流程圖的箭頭也支援多行標籤。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#github-release-465721177</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#github-release-465721177</guid>
+      <pubDate>Wed, 02 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Dots 擴大開放地區與方案</title>
+      <description>支援地區的成年 Plus 使用者，以及歐洲經濟區、英國和瑞士的成年 Pro 使用者陸續取得使用權。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-02-dots-are-now-available-on-plus-in-supported-regions-and-on-pro-in-the-eea-uk-and-switzerland</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-02-dots-are-now-available-on-plus-in-supported-regions-and-on-pro-in-the-eea-uk-and-switzerland</guid>
+      <pubDate>Wed, 02 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>手機版可釘選常用功能</title>
+      <description>新版分頁列陸續提供給 Plus、Pro 和 Business，可將常用功能固定在底部。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-02-an-updated-chatgpt-mobile-experience</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-02-an-updated-chatgpt-mobile-experience</guid>
+      <pubDate>Wed, 02 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>ChatGPT Work 與 dots 整合 1Password</title>
+      <description>符合條件的帳號可透過 1Password 登入網站，支援 Work 及已開通的 dot。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-02-sign-in-to-websites-with-1password-in-chatgpt-work-and-dots</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-02-sign-in-to-websites-with-1password-in-chatgpt-work-and-dots</guid>
+      <pubDate>Wed, 02 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Salesforce 外掛更新測試版工作流程</title>
+      <description>擴充銷售、行銷和營收營運團隊可以在 ChatGPT 處理的工作。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-02-updated-salesforce-workflows-in-chatgpt-beta</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-02-updated-salesforce-workflows-in-chatgpt-beta</guid>
+      <pubDate>Wed, 02 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>在程式碼審查中管理 GitHub 標籤</title>
+      <description>可直接查看 PR 標籤。有編輯權限的人還能搜尋儲存庫內的標籤，直接新增或移除。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#codex-2026-12-01-app</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#codex-2026-12-01-app</guid>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>iOS 可建立與編輯 Codex 雲端環境</title>
+      <description>支援此功能的帳號可以挑選已儲存的環境，或在已註冊的雲端電腦上指定起始資料夾。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#codex-2026-12-01-mobile</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#codex-2026-12-01-mobile</guid>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>搜尋附近的電影場次</title>
+      <description>可查看附近正在上映的電影，比較戲院及放映時間，再前往售票網站。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-01-find-movies-and-showtimes-in-chatgpt</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-01-find-movies-and-showtimes-in-chatgpt</guid>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>在 ChatGPT 購買數位禮物卡</title>
+      <description>新增直接購買電子禮物卡的選項，原有的零售商購買方式也會保留。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-01-buy-gift-cards-directly-in-chatgpt</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-01-buy-gift-cards-directly-in-chatgpt</guid>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>在 ChatGPT 尋找現場活動</title>
+      <description>依城市等條件搜尋演唱會、運動賽事、喜劇及劇場演出。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-11-30-find-live-events-in-chatgpt</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-11-30-find-live-events-in-chatgpt</guid>
+      <pubDate>Mon, 30 Nov 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>自訂最近使用的 Codex 對話</title>
+      <description>iOS 可選擇顯示所有對話、只列出從這部裝置傳送的對話，或全部隱藏。任務中的連結也能直接複製。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#codex-2026-11-25-mobile</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#codex-2026-11-25-mobile</guid>
+      <pubDate>Wed, 25 Nov 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Codex CLI 0.172.0｜用 Tab 補齊斜線指令參數</title>
+      <description>可從搜尋結果及對話紀錄連到已儲存的對話與子代理程式，部分斜線指令也支援參數自動補齊。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#github-release-456141969</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#github-release-456141969</guid>
+      <pubDate>Tue, 24 Nov 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>CSV 表格預覽與原始碼切換</title>
+      <description>可以先用表格預覽 CSV，再於同一分頁編輯原始檔。Markdown 編輯器會記住上次使用的檢視模式。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#codex-2026-11-23-app</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#codex-2026-11-23-app</guid>
+      <pubDate>Mon, 23 Nov 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>聊天分頁加入 GPT-6.2</title>
+      <description>針對聊天體驗調整的版本開始提供給 Plus、Pro、Business 和 Enterprise。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-11-23-gpt-6-2-now-in-the-chat-tab</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-11-23-gpt-6-2-now-in-the-chat-tab</guid>
+      <pubDate>Mon, 23 Nov 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Codex CLI 0.171.0｜終端機工作區預設啟用</title>
+      <description>加入 GPT-6.2 Sol 與 Astra，預設選用 Sol。終端機也能搜尋文件預覽、查看圖片及子代理程式紀錄。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#github-release-452122665</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#github-release-452122665</guid>
+      <pubDate>Fri, 20 Nov 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>ChatGPT Space 逐步開放給 Plus</title>
+      <description>年滿 18 歲的 Plus 使用者可陸續在 Space 中建立互動內容。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-11-20-chatgpt-space-is-rolling-out-to-plus</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-11-20-chatgpt-space-is-rolling-out-to-plus</guid>
+      <pubDate>Fri, 20 Nov 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>不解壓縮也能預覽 ZIP 檔案</title>
+      <description>檔案檢視器能瀏覽壓縮檔內的資料夾，直接預覽 PDF 和圖片。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#codex-2026-11-19-app</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#codex-2026-11-19-app</guid>
+      <pubDate>Thu, 19 Nov 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>ChatGPT 行動版更新導覽</title>
+      <description>重新安排手機介面，縮短進入常用功能的路徑，並提供探索其他功能的入口。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-11-19-new-mobile-experience-for-chatgpt</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-11-19-new-mobile-experience-for-chatgpt</guid>
+      <pubDate>Thu, 19 Nov 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Health 擴展到 Android 和桌面等平台</title>
+      <description>新增 Android Health Connect 整合，並陸續在桌面版、dots 和 Sites 支援 Health。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-11-19-health-on-android-desktop-dots-and-sites</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-11-19-health-on-android-desktop-dots-and-sites</guid>
+      <pubDate>Thu, 19 Nov 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>iOS 保留配對電腦的側邊對話</title>
+      <description>相容的配對電腦會儲存側邊對話。開始新任務時，可從專案選單指定雲端或配對電腦。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#codex-2026-11-18-mobile</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#codex-2026-11-18-mobile</guid>
+      <pubDate>Wed, 18 Nov 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Codex CLI 0.170.0｜終端機即時語音支援 WebRTC 協商</title>
+      <description>新增即時通話連線協商機制，OpenTelemetry 的 HTTP 匯出器也能自動更新驗證標頭。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#github-release-449494076</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#github-release-449494076</guid>
+      <pubDate>Wed, 18 Nov 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>ChatGPT 推出即時聽寫</title>
+      <description>說話時就能看見逐步轉換的文字，方便在輸入過程中檢查內容。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-11-18-live-dictation-in-chatgpt</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-11-18-live-dictation-in-chatgpt</guid>
+      <pubDate>Wed, 18 Nov 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>新增會計工作外掛</title>
+      <description>Accounting 外掛能協助核對交易、整理發票草稿與準備月底報表。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-11-18-accounting-workflows-in-chatgpt</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-11-18-accounting-workflows-in-chatgpt</guid>
+      <pubDate>Wed, 18 Nov 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Work 與 Codex 加入 GPT-6.2 Astra 和 Sol</title>
+      <description>Astra 適合跨程式庫修改與測試等複雜任務，Sol 則適合日常寫程式、寫作與多步驟工作。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#codex-gpt-62-astra</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#codex-gpt-62-astra</guid>
+      <pubDate>Tue, 17 Nov 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Codex CLI 0.169.1</title>
+      <description>官方未列出更新細節，可前往 GitHub 查看這個版本的程式碼差異。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#github-release-449266447</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#github-release-449266447</guid>
+      <pubDate>Tue, 17 Nov 2026 00:00:00 GMT</pubDate>
+    </item>
+  </channel>
+</rss>
