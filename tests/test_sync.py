@@ -62,6 +62,12 @@ class SyncTests(unittest.TestCase):
         self.assertEqual(classify("Bug fixes")["kind"], "問題修正")
         self.assertFalse(classify("ChatGPT for iOS")["impact"])
 
+    def test_release_settings_are_taken_from_highlights(self):
+        body = b"AGENTS.md and config.toml; features.tui_workspace"
+        releases = sync.parse_rss(RSS.replace(b"Windows and MCP fixes", body))
+        self.assertEqual(releases["github-release-42"]["settings"], ["config.toml", "AGENTS.md", "功能旗標"])
+        self.assertNotIn("settings", sync.parse_rss(RSS.replace(b"Windows", b"New features."))["github-release-42"])
+
     def test_bad_sources_do_not_replace_data(self):
         for bad in [b"<rss/>", RSS.replace(b"learn.chatgpt.com", b"other.invalid")]:
             with self.assertRaises(ValueError):

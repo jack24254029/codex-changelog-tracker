@@ -276,3 +276,30 @@ body:has(dialog[open]) {overflow:hidden}
   .actions {column-gap:13px}
   #filters {max-height:58dvh}
 }
+
+/* Developer guide */
+#share-filters {font-size:13px;color:var(--warm-ink);padding:6px 0 10px}
+.guide-tabs {display:flex;flex-wrap:wrap;gap:4px;width:100%}
+.guide-tabs button {padding:8px 12px;border-radius:8px;color:var(--body);font-size:14px;flex:auto;justify-content:center}
+.guide-tabs button[aria-pressed=true] {background:var(--ink);color:var(--panel)}
+#model-search {padding:0 10px;height:40px;border:1px solid var(--line);background:var(--panel);align-self:end;flex:1 1 180px;border-radius:8px}
+#report-list p {line-height:1.8}
+#report-list h3 {margin:12px 0}
+#report-list a,.upgrade-link {color:var(--warm-ink);font-weight:550;margin:8px 16px 8px 0}
+#report-list a:hover,.upgrade-link:hover {text-decoration:underline}
+#report-list a svg {width:15px}
+.command {display:flex;justify-content:space-between;align-items:center;padding:10px 14px;gap:12px;background:var(--bg);border:1px solid var(--line);border-radius:10px;margin-top:10px}
+.command code {overflow-wrap:anywhere;color:var(--ink)}
+.command button {flex:none;font-weight:600;color:var(--warm-ink);padding:4px}
+@media(max-width:720px) {
+  .guide-tabs button {padding:7px 4px;font-size:13px}
+  .reports button {padding:7px 3px;gap:4px}
+}
+@media(max-width:380px) {
+  .reports button {font-size:12px}
+  .reports button svg {display:none}
+}
+.guide-record {overflow-wrap:anywhere}
+#report-list .guide-record h3 {font-size:15px;color:var(--ink);padding:0;background:none}
+.guide-record {padding:6px 0;border-bottom:1px solid var(--line)}
+#report-list .guide-record a {font-size:13px}

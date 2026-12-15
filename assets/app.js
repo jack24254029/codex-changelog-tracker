@@ -18,6 +18,8 @@ let opened = new Set(), matches = [];
 const readingFilters = { important: false, unread: false, saved: false };
 const reader = loadReader(items, () => localStorage, () => { $('#storage-note').hidden = false; });
 setupReadingTools();
+$('#guide').onclick = () => openGuide('升級指南');
+$('#share-filters').onclick = () => copy(filterLink());
 
 function node(tag, className, text) {
   const el = document.createElement(tag);
@@ -77,16 +79,17 @@ document.addEventListener('keydown', e => {
 $('#done').onclick = () => closeMenus(true);
 
 let toastTimer;
-async function copy(url) {
+async function copy(url, confirmation = "已複製連結") {
   const toast = $('#toast');
   try {
     await navigator.clipboard.writeText(url);
-    toast.textContent = '已複製連結';
+    ($('#report').open ? $('#report') : document.body).append(toast);
+    toast.textContent = confirmation;
     toast.hidden = false;
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => { toast.hidden = true; }, 2000);
   } catch {
-    window.prompt('複製連結', url);
+    window.prompt('請選取並複製內容', url);
   }
 }
 $('#copy-feed').onclick = () => copy($('#feed-link').value);
@@ -281,7 +284,7 @@ function showEntries() {
 
 const normalize = str => str.normalize('NFKC').toLowerCase();
 const indexed = items.map(x => [x, normalize([x.original, x.title, x.summary, ...x.points,
-  ...x.products, ...x.tags, x.impact, x.date, x.topic, x.version].join(' '))]);
+  ...x.products, ...x.tags, ...(x.settings || []), x.impact, x.date, x.topic, x.version].join(' '))]);
 function render() {
   const terms = normalize($('#search').value.trim()).split(/\s+/);
   const date = $('#day').value || month;
@@ -329,6 +332,7 @@ for (const btn of $$('[data-product]')) btn.onclick = () => { product = btn.data
 
 function followHash() {
   const id = location.hash.slice(1);
+  if (id.startsWith('filters?')) return applyFilters(id.slice(8));
   const target = items.find(x => x.id === id);
   if (!target) return;
   reset();

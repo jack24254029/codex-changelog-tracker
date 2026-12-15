@@ -87,5 +87,37 @@
   change('#to-version', '0.176.1');
   check(!get('.report-item') && get('.report-info').textContent.includes('高於'), 'invalid range');
   get('#dismiss').click();
+  get('[data-product="Codex"]').click();
+  change('#tag', 'MCP');
+  change('#search', '測試 & # /?');
+  get('#unread').click();
+  get('#saved').click();
+  const link = filterLink();
+  check(!link.includes('saved') && !link.includes('unread'), 'share privacy');
+  applyFilters(new URL(link).hash.slice(9));
+  check(get('#search').value === '測試 & # /?' && get('#tag').value === 'MCP'
+    && get('[data-product="Codex"]').getAttribute('aria-pressed') === 'true', 'filter restore');
+  applyFilters('product=nothing&month=bad&tag=bad&order=unknown');
+  check(all('.entry').length === 24, 'ignore invalid filters');
+  get('#guide').click();
+  check(get('#report-list').textContent.includes('npm install -g @openai/codex@'), 'version install');
+  all('.guide-tabs button')[1].click();
+  check(get('#report').scrollWidth <= get('#report').clientWidth, 'long setting names wrap');
+  change('#setting-kind', 'AGENTS.md');
+  check(get('.guide-record').textContent.includes('0.150.0'), 'settings history');
+  all('.guide-tabs button')[2].click();
+  change('#model-kind', 'retire');
+  get('#model-search').value = 'GPT-5.6';
+  get('#model-search').dispatchEvent(new Event('input'));
+  check(get('.guide-record').textContent.includes('GPT-6.2 Sol'), 'model replacements');
+  all('.guide-tabs button')[3].click();
+  check(all('.command').length >= 5 && get('#report').scrollWidth <= get('#report').clientWidth, 'examples fit dialog');
+  get('#dismiss').click();
+  get('#compare').click();
+  change('#from-version', '0.175.0');
+  change('#to-version', '0.177.1');
+  get('.upgrade-link').click();
+  check(get('#report-list').textContent.includes('@openai/codex@0.177.1'), 'selected target');
+  get('#dismiss').click();
   return 'passed';
 })()

@@ -150,7 +150,9 @@ function showComparison() {
       return;
     }
     reportItems(releaseRange(releases, start.value, end.value), true);
-    list.prepend(source('在 GitHub 比較完整差異', 'https://github.com/openai/codex/compare/rust-v' +
+    const upgrade = node('button', 'upgrade-link', '查看目標版本安裝指令');
+    upgrade.onclick = () => openGuide('升級指南', end.value);
+    list.prepend(upgrade, source('在 GitHub 比較完整差異', 'https://github.com/openai/codex/compare/rust-v' +
       start.value + '...rust-v' + end.value));
   }
   update();

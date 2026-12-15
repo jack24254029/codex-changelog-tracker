@@ -12,6 +12,7 @@
   <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') || 'light' } catch {}</script>
   <script defer src="./assets/updates.js"></script>
   <script defer src="./assets/reader.js"></script>
+  <script defer src="./assets/guide.js"></script>
   <script defer src="./assets/app.js"></script>
 </head>
 <body>
@@ -92,6 +93,7 @@
               <label>主題標籤<select id="tag"><option value="">全部標籤</option></select></label>
               <label>更新日期<input id="day" type="date"></label>
               <label>排序方式<select id="sort"><option value="desc">由新到舊</option><option value="asc">由舊到新</option></select></label>
+              <button id="share-filters" title="複製產品、關鍵字和公開篩選條件，不含收藏與未讀"><svg><use href="#i-link"/></svg>複製篩選網址</button>
               <div class="row"><button id="reset">重設條件</button><button id="done">完成</button></div>
             </div>
           </div>
@@ -105,6 +107,7 @@
           <button id="mark-all" hidden>全部標為已讀</button>
         </div>
         <div class="reports">
+          <button id="guide"><svg><use href="#i-source"/></svg>開發指南</button>
           <button id="weekly"><svg><use href="#i-calendar"/></svg>每週總覽</button>
           <button id="compare"><svg><use href="#i-compare"/></svg>CLI 版本比較</button>
         </div>
@@ -128,7 +131,7 @@
       </div>
     </div>
   </main>
-  <footer class="wrap"><span>v1.1 · 非官方繁體中文整理 · 內容以 OpenAI 公告為準</span><a href="#top">回到頂端 <svg><use href="#i-up"/></svg></a></footer>
+  <footer class="wrap"><span>v1.2 · 非官方繁體中文整理 · 內容以 OpenAI 公告為準</span><a href="#top">回到頂端 <svg><use href="#i-up"/></svg></a></footer>
   <dialog id="report" aria-labelledby="report-title">
     <div class="report-top"><h2 id="report-title"></h2><button id="dismiss" aria-label="關閉"><svg><use href="#i-x"/></svg></button></div>
     <div id="report-controls"></div>
