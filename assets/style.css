@@ -303,3 +303,16 @@ body:has(dialog[open]) {overflow:hidden}
 #report-list .guide-record h3 {font-size:15px;color:var(--ink);padding:0;background:none}
 .guide-record {padding:6px 0;border-bottom:1px solid var(--line)}
 #report-list .guide-record a {font-size:13px}
+
+#health-button {gap:10px}
+#health-button.warning {color:var(--warm-ink);font-weight:600}
+.warning .dot {background:var(--accent);box-shadow:0 0 0 4px var(--warm)}
+#filters .pending-option {display:flex;align-items:center;gap:8px;margin:2px 0 7px}
+.pending-option #pending {margin:0;width:17px;height:17px;accent-color:var(--accent)}
+#pending-count {color:var(--muted)}
+#rss-panel select {margin-bottom:0}
+#report-list .outline {margin:4px 0 12px}
+#report-list .outline:disabled {color:var(--muted);border-color:var(--line);cursor:default}
+#reload {color:var(--warm-ink);background:var(--warm);padding:8px 15px;border-radius:8px;font-size:14px;margin-top:15px}
+footer {flex-wrap:wrap}
+#install {color:var(--warm-ink)}

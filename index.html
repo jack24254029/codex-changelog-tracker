@@ -8,12 +8,16 @@
   <meta name="description" content="按日期、產品和類型瀏覽 Codex 與 ChatGPT 官方更新的繁體中文摘要。追蹤 CLI 版本、桌面與行動功能、工具及模型異動。">
   <link rel="alternate" type="application/rss+xml" title="Codex 與 ChatGPT 繁體中文更新" href="./feed.xml">
   <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#f66a32">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
   <link rel="stylesheet" href="./assets/style.css">
   <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') || 'light' } catch {}</script>
   <script defer src="./assets/updates.js"></script>
   <script defer src="./assets/reader.js"></script>
   <script defer src="./assets/guide.js"></script>
   <script defer src="./assets/app.js"></script>
+  <script defer src="./assets/site.js"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="definitions" aria-hidden="true">
@@ -58,6 +62,11 @@
           <button id="rss-button" aria-label="RSS 訂閱" aria-controls="rss-panel" aria-expanded="false"><svg><use href="#i-rss"/></svg><span>RSS 訂閱</span></button>
           <div class="popup" id="rss-panel" hidden>
             <b>訂閱繁中更新日誌</b><p>在 RSS 閱讀器中加入這個網址，追蹤最近 50 則更新。</p>
+            <label>訂閱範圍<select id="feed-kind">
+              <option value="">全部更新</option><option value="codex">Codex</option>
+              <option value="chatgpt">ChatGPT</option><option value="cli">Codex CLI</option>
+              <option value="important">重大更新</option>
+            </select></label>
             <input id="feed-link" aria-label="RSS 網址" readonly>
             <div class="row"><button id="copy-feed">複製網址</button><a href="./feed.xml" target="_blank" rel="noopener">開啟 RSS <svg><use href="#i-external"/></svg></a></div>
           </div>
@@ -71,7 +80,7 @@
       <div class="scene"></div>
       <div class="wrap intro">
         <h1>Codex <em>&amp;</em> ChatGPT<br><span>更新日誌</span><i></i></h1>
-        <div class="status"><span class="dot"></span><span>最後同步 <time id="synced">—</time></span><span class="divider"></span><span id="total"></span></div>
+        <div class="status"><button id="health-button" title="查看同步狀態與待補摘要"><span class="dot"></span><span><span id="freshness">最後檢查</span> <time id="synced">—</time></span></button><span class="divider"></span><span id="total"></span></div>
       </div>
     </section>
     <div class="wrap" id="browse">
@@ -93,6 +102,7 @@
               <label>主題標籤<select id="tag"><option value="">全部標籤</option></select></label>
               <label>更新日期<input id="day" type="date"></label>
               <label>排序方式<select id="sort"><option value="desc">由新到舊</option><option value="asc">由舊到新</option></select></label>
+              <label class="pending-option"><input type="checkbox" id="pending">只看待補摘要 <span id="pending-count"></span></label>
               <button id="share-filters" title="複製產品、關鍵字和公開篩選條件，不含收藏與未讀"><svg><use href="#i-link"/></svg>複製篩選網址</button>
               <div class="row"><button id="reset">重設條件</button><button id="done">完成</button></div>
             </div>
@@ -112,6 +122,7 @@
           <button id="compare"><svg><use href="#i-compare"/></svg>CLI 版本比較</button>
         </div>
       </div>
+      <button id="reload" hidden>有新版日誌，重新整理</button>
       <p id="storage-note" hidden>瀏覽器未開放本機儲存，這次的閱讀與收藏紀錄只會保留到關閉頁面。</p>
       <div class="layout">
         <aside>
@@ -131,7 +142,8 @@
       </div>
     </div>
   </main>
-  <footer class="wrap"><span>v1.2 · 非官方繁體中文整理 · 內容以 OpenAI 公告為準</span><a href="#top">回到頂端 <svg><use href="#i-up"/></svg></a></footer>
+  <footer class="wrap"><span>v1.3 · 非官方繁體中文整理 · 內容以 OpenAI 公告為準</span>
+    <button id="install" hidden>安裝到裝置</button><a href="#top">回到頂端 <svg><use href="#i-up"/></svg></a></footer>
   <dialog id="report" aria-labelledby="report-title">
     <div class="report-top"><h2 id="report-title"></h2><button id="dismiss" aria-label="關閉"><svg><use href="#i-x"/></svg></button></div>
     <div id="report-controls"></div>

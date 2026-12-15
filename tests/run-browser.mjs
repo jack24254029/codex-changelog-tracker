@@ -1,5 +1,6 @@
 // Use Chrome's debugging pipe for an isolated, dependency-free smoke test.
 import { spawn } from 'node:child_process';
+import { createServer } from 'node:http';
 import { once } from 'node:events';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -35,6 +36,19 @@ function command(method, params = {}, sessionId) {
   });
 }
 
+// Serve only public build files on a short-lived loopback port during this test.
+const server = createServer((req, res) => {
+  const match = /^\/tracker\/((?:assets\/)?[a-z0-9.-]*)$/i.exec(req.url);
+  if (!match || match[1].includes('..')) return res.writeHead(404).end();
+  const file = match[1] || 'index.html';
+  const mime = { js: 'text/javascript', css: 'text/css', html: 'text/html', png: 'image/png',
+    svg: 'image/svg+xml', webmanifest: 'application/manifest+json' };
+  try {
+    const data = readFileSync(join('dist', file));
+    res.writeHead(200, {'Content-Type': mime[file.split('.').pop()] || 'text/plain'}).end(data);
+  } catch { res.writeHead(404).end(); }
+});
+
 const timeout = setTimeout(() => { chrome.kill(); throw new Error('Chrome 測試逾時'); }, 30000);
 try {
   const script = readFileSync('tests/browser.js', 'utf8');
@@ -59,7 +73,31 @@ try {
     console.log(width + 'px 瀏覽器測試通過');
     await command('Target.closeTarget', { targetId });
   }
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const site = 'http://127.0.0.1:' + server.address().port + '/tracker/';
+  const { targetId } = await command('Target.createTarget', { url: 'about:blank' });
+  const { sessionId } = await command('Target.attachToTarget', { targetId, flatten: true });
+  const send = (name, params) => command(name, params, sessionId);
+  async function navigate(url, condition) {
+    await send('Page.navigate', { url });
+    for (let attempt = 0; attempt < 80; attempt++) {
+      await new Promise(done => setTimeout(done, 100));
+      const { result } = await send('Runtime.evaluate', { expression: condition });
+      if (result.value) return;
+    }
+    throw new Error('離線驗證失敗 ' + condition);
+  }
+  await navigate(site, 'navigator.serviceWorker?.controller && document.querySelectorAll(".entry").length > 0');
+  await navigate('about:blank', 'location.href === "about:blank"');
+  server.close();
+  server.closeAllConnections();
+  await navigate(site + 'index.html', 'document.querySelectorAll(".entry").length === 24 && navigator.serviceWorker.controller != null');
+  const offline = await send('Runtime.evaluate', {expression: script});
+  if (offline.result.value !== 'passed') throw Error(offline.exceptionDetails?.exception?.description || '離線操作失敗');
+  console.log('離線讀取與操作測試通過');
 } finally {
+  if (server.listening) server.close();
   chrome.kill();
   await ended;
   clearTimeout(timeout);

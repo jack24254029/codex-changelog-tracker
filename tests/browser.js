@@ -119,5 +119,17 @@
   get('.upgrade-link').click();
   check(get('#report-list').textContent.includes('@openai/codex@0.177.1'), 'selected target');
   get('#dismiss').click();
+  get('#health-button').click();
+  check(get('#report').open && get('#report-list').textContent.includes('公開資料'), 'sync status');
+  get('#dismiss').click();
+  const stamp = '2026-01-01T00:00Z';
+  check(freshness(Date.parse(stamp) + 37 * 3600000, stamp, true) === '檢查逾時', 'stale check');
+  check(freshness(Date.now(), stamp, false) === '離線快照', 'offline status');
+  get('#pending').click();
+  check(all('.entry').length === Math.min(24, rows.filter(x => x.pending).length), 'pending reviews');
+  check(filterLink().includes('pending=1'), 'pending sharing');
+  get('#reset').click();
+  change('#feed-kind', 'important');
+  check(get('#feed-link').value.endsWith('feed-important.xml'), 'targeted feed');
   return 'passed';
 })()
