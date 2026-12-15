@@ -186,5 +186,41 @@
     saved: [rows[0].id, rows[0].id, 'ignored'], recent: [] })) === 1, 'merge backup');
   get('.bookmark').click();
   check(markdownEntries(rows.slice(0, 1)).includes(home + '#' + rows[0].id), 'summary links');
+  const sampleStats = yearlyStats([
+    {date:'2024-02-29', products:['Codex','ChatGPT'], tags:['Git'], kind:'改善', version:'1.0'},
+    {date:'2024-02-29', products:['Codex'], tags:['Git'], kind:'改善', version:'1.1'},
+    {date:'2024-03-04', products:['Codex'], tags:[], kind:'問題修正', version:'1.2'},
+    {date:'2023-12-31', products:['ChatGPT'], tags:[], kind:'改善', version:''},
+  ], '2024', '');
+  check(sampleStats.days.size === 2 && sampleStats.months[1].total === 2 && sampleStats.shared === 1 &&
+    sampleStats.codex === 3 && sampleStats.chatgpt === 1 && sampleStats.tags.get('Git') === 2, 'deduplicated statistics');
+  check(sampleStats.intervals.min === 0 && sampleStats.intervals.max === 4 &&
+    sampleStats.intervals.median === 2 && sampleStats.intervals.mean === 2, 'intervals and leap day');
+  const sampleGrid = node('div');
+  renderCalendar(sampleGrid, sampleStats, '2024', '');
+  check(sampleGrid.querySelectorAll('.heat-day').length === 366 &&
+    sampleGrid.querySelector('[data-date="2024-02-29"]').title.includes('2 則'), 'leap year heatmap');
+  check(!yearlyStats([], '2023', '').intervals && !releaseIntervals([{version:'1.0',date:'2023-01-01'}]), 'insufficient versions');
+  get('#stats').click();
+  change('#stats-year', '2026');
+  change('#stats-product', 'ChatGPT');
+  const expectedYear = rows.filter(x => x.date.startsWith('2026-') && x.products.includes('ChatGPT'));
+  check(get('.metrics strong').textContent === String(expectedYear.length) &&
+    all('.month-bar strong').reduce((n, el) => n + Number(el.textContent), 0) === expectedYear.length, 'product trend');
+  check(all('.heat-day').length === 365 && get('#report').scrollWidth <= get('#report').clientWidth, 'heatmap contained');
+  all('.guide-tabs button')[1].click();
+  check(get('.ranking-bar').textContent.includes('%'), 'kind share');
+  all('.guide-tabs button')[2].click();
+  check(get('.model-event a').href.startsWith('https://'), 'model event sources');
+  all('.guide-tabs button')[0].click();
+  const activeDate = get('button.heat-day').dataset.date;
+  get('button.heat-day').click();
+  check(!get('#report').open && get('#day').value === activeDate &&
+    all('.entry').length === Math.min(24, expectedYear.filter(x => x.date === activeDate).length), 'day drill-down');
+  get('#stats').click();
+  change('#stats-year', '2026');
+  get('.month-bar:enabled').click();
+  check(matches.every(x => x.date.startsWith(expectedYear.at(-1).date.slice(0, 7)) && x.products.includes('ChatGPT')), 'month drill-down');
+  get('#reset').click();
   return 'passed';
 })()
