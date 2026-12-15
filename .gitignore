@@ -1,0 +1,10 @@
+.cache/
+__pycache__/
+*.pyc
+.mempalace/
+.mempalace-project.json
+.env*
+.DS_Store
+dist/
+*.zip
+docs/implementation-plans/tracker.md

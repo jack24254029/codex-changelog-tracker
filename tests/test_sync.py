@@ -1,0 +1,97 @@
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from urllib.error import HTTPError
+from unittest.mock import patch
+from xml.etree import ElementTree as ET
+
+from scripts import sync
+
+RSS = b"""<rss xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel>
+<item><title>Codex CLI Release: 1.2.3</title>
+<link>https://learn.chatgpt.com/docs/changelog#github-release-42</link>
+<pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate>
+<content:encoded>Windows and MCP fixes</content:encoded></item>
+<item><title>Chat and Work are now in one place</title>
+<link>https://developers.openai.com/codex/changelog/#codex-chat</link>
+<pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate>
+<content:encoded>ChatGPT and Codex</content:encoded></item>
+</channel></rss>"""
+HELP = b"""<h1>ChatGPT releases</h1><h1><b>December 14, 2026</b></h1>
+<h2>Chat and Work are now in one place</h2>
+<h2><b>Mobile layout</b></h2><p>Android and iOS</p>
+<h1>October 30, 2026</h1><h2>Older change</h2>"""
+
+
+class SyncTests(unittest.TestCase):
+    def test_classify_merge_and_date_cutoff(self):
+        rows = sync.combine(RSS, HELP)
+        self.assertEqual(len(rows), 3)
+        self.assertEqual(rows["github-release-42"]["version"], "1.2.3")
+        self.assertIn("MCP", rows["github-release-42"]["summary"])
+        self.assertEqual(rows["github-release-42"]["products"], ["Codex"])
+        self.assertTrue(rows["codex-chat"]["help"])
+        self.assertCountEqual(rows["codex-chat"]["products"], ["ChatGPT", "Codex"])
+        self.assertEqual(rows["help-2026-12-14-mobile-layout"]["topic"], "行動版")
+
+    def test_repeated_sync_preserves_edits_and_history(self):
+        new = sync.combine(RSS, HELP)
+        old = sync.merge([], new)
+        old[0].update(summary="校訂摘要", pending=False)
+        del new["codex-chat"]
+        once = sync.merge(old, new)
+        self.assertEqual(once, sync.merge(once, new))
+        self.assertEqual(len(once), 3)
+        self.assertEqual(once[0]["summary"], "校訂摘要")
+
+    def test_help_first_then_rss(self):
+        new = sync.combine(RSS, HELP)
+        previous = dict(new["codex-chat"], id="help-old", summary="先前整理", pending=False)
+        result = sync.merge([previous], new)
+        self.assertEqual(len(result), 3)
+        self.assertEqual(result[1]["summary"], "先前整理")
+        self.assertEqual(result[1]["id"], "codex-chat")
+
+    def test_bad_sources_do_not_replace_data(self):
+        for bad in [b"<rss/>", RSS.replace(b"learn.chatgpt.com", b"other.invalid")]:
+            with self.assertRaises(ValueError):
+                sync.combine(bad, HELP)
+        with self.assertRaises(ValueError):
+            sync.combine(RSS, b"<html>temporarily unavailable</html>")
+        with self.assertRaises(ValueError):
+            sync.validate([])
+        with self.assertRaises(ValueError):
+            sync.decode_archive("window.CHANGELOG = alert(1);")
+
+    @patch("scripts.sync.download")
+    def test_previous_pages_archive(self, get):
+        get.side_effect = HTTPError(sync.SITE, 404, "Not Found", {}, None)
+        self.assertEqual(sync.published_history(), [])
+        get.side_effect = HTTPError(sync.SITE, 503, "Unavailable", {}, None)
+        with self.assertRaises(HTTPError):
+            sync.published_history()
+        get.side_effect = None
+        get.return_value = sync.ARCHIVE.read_bytes()
+        self.assertGreater(len(sync.published_history()), 0)
+
+    def test_real_archive_and_feed(self):
+        archive = sync.read_archive(sync.ARCHIVE)
+        rows = archive["items"]
+        self.assertEqual(rows, sorted(rows, key=lambda row: row["date"], reverse=True))
+        self.assertTrue(any(x["products"] == ["ChatGPT"] for x in rows))
+        self.assertTrue(any(x["products"] == ["Codex"] for x in rows))
+        self.assertTrue(any(len(x["products"]) == 2 for x in rows))
+        with self.assertRaises(ValueError):
+            sync.validate(rows + [rows[0]])
+        with TemporaryDirectory() as tmp:
+            feed = Path(tmp) / "feed.xml"
+            sync.write_feed(feed, rows)
+            links = [e.text for e in ET.parse(feed).findall("channel/item/link")]
+            self.assertEqual(links, [sync.SITE + "#" + x["id"] for x in rows[:50]])
+            archive = Path(tmp) / "updates.js"
+            sync.write_archive(archive, rows)
+            self.assertEqual(sync.read_archive(archive)["items"], rows)
+
+
+if __name__ == "__main__":
+    unittest.main()

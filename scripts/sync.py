@@ -1,0 +1,295 @@
+"""Build a static archive from the public OpenAI changelog and ChatGPT release notes."""
+
+import argparse
+import json
+import re
+import shutil
+from datetime import UTC, datetime
+from email.utils import format_datetime, parsedate_to_datetime
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.error import HTTPError
+from urllib.parse import quote, urlsplit
+from urllib.request import Request, urlopen
+from xml.etree import ElementTree as ET
+
+ROOT = Path(__file__).resolve().parents[1]
+ARCHIVE = ROOT / "assets/updates.js"
+PREFIX = "window.CHANGELOG = "
+LEARN = "https://learn.chatgpt.com/docs/changelog"
+HELP = "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+SITE = "https://jack24254029.github.io/codex-changelog-tracker/"
+START = "2026-11-01"
+# Two announcements use different titles across the two official publications.
+ALIASES = {
+    ("2026-12-14", "Skydive in ChatGPT for Mac"): "codex-2026-12-14-skydive",
+    ("2026-11-17", "GPT-6.2 Astra and Sol in ChatGPT Work and Codex"): "codex-gpt-62-astra",
+}
+TOPICS = ("CLI", "桌面版", "行動版", "模型", "整合工具", "功能更新", "服務公告")
+TERMS = re.compile(
+    r"\b(?:GPT[-‑]\d+(?:\.\d+)?(?:[- ](?:Astra|Sol|Terra|Luna|Codex))?|macOS|Windows|"
+    r"Linux|iOS|Android|GitHub|GitLab|Slack|Gmail|Chrome|Cloud|IDE|MCP|API|WSL|"
+    r"Bedrock|Vertex AI|Work|Plus|Pro|Business|Enterprise|Edu|Voice|Images|Space|"
+    r"Skydive|WebRTC|Markdown|PDF|SSH|Vim|CSV|Mermaid|Appshots|ZIP)\b", re.I
+)
+
+
+def download(url):
+    request = Request(url, headers={"User-Agent": "Codex-Changelog-Tracker/1.0"})
+    with urlopen(request, timeout=35) as response:
+        raw = response.read(16_000_001)
+    if len(raw) > 16_000_000:
+        raise ValueError("來源超過 16 MB，請檢查格式")
+    return raw
+
+
+def classify(title, text, help_article=False):
+    if title.startswith("Codex CLI"):
+        return ["Codex"], "CLI"
+    if title.lower() == "codex app":
+        return ["Codex"], "桌面版"
+    if title == "ChatGPT for iOS":
+        return ["ChatGPT", "Codex"], "行動版"
+    products = []
+    if help_article or re.search(r"\bChatGPT\b|\bWork\b", title, re.I):
+        products.append("ChatGPT")
+    if re.search(r"\bCodex\b", title + " " + text, re.I) or (not products and not help_article):
+        products.append("Codex")
+    for pattern, topic in [
+        ("deprecat|retir|removed|usage|credits", "服務公告"),
+        ("iOS|mobile|Android", "行動版"),
+        ("desktop|macOS|Windows|Mac |Linux", "桌面版"),
+        ("GPT[-‑][0-9]|model", "模型"),
+        ("plugin|GitHub|integration|MCP|extension", "整合工具"),
+    ]:
+        if re.search(pattern, title, re.I):
+            return products, topic
+    return products, "功能更新"
+
+
+def entry(uid, date, original, text, is_help=False):
+    products, topic = classify(original, text, is_help)
+    tags = list(dict.fromkeys(TERMS.findall(original + " " + text)))[:5]
+    version = re.search(r"Codex CLI(?: Release)?:?\s+v?(\d+(?:\.\d+){1,3})\b", original)
+    version = version[1] if version else ""
+    title = f"Codex CLI {version}" if version else f"{topic}｜{original}"
+    if tags:
+        summary = "本次公告提及 " + "、".join(tags) + "。完整內容請參閱官方原文。"
+    else:
+        summary = "官方已發布更新，繁中摘要待補。"
+    item = dict(id=uid, date=date, products=products, topic=topic, original=original,
+                version=version, title=title, summary=summary, points=[], pending=True)
+    if is_help:
+        item["help"] = original
+    if version and re.fullmatch(r"\d+\.\d+\.\d+", version):
+        if re.match(r"^<h2>Changelog</h2>|^<h2>Chores</h2>\s*(?:<\w+>\s*)+(?:No verified|Release highlights could not)", text):
+            item["summary"] = "官方未列出更新細節，可前往 GitHub 查看這個版本的程式碼差異。"
+            item["pending"] = False
+    return item
+
+
+def parse_rss(raw):
+    items = {}
+    for node in ET.fromstring(raw).findall("channel/item"):
+        title = node.findtext("title", "").strip()
+        url = urlsplit(node.findtext("link", ""))
+        uid = url.fragment
+        if (not title or url.hostname not in ("developers.openai.com", "learn.chatgpt.com")
+                or not re.fullmatch(r"[\w-]+", uid, re.ASCII)):
+            raise ValueError("RSS 標題或連結格式異常")
+        date = parsedate_to_datetime(node.findtext("pubDate")).date().isoformat()
+        text = node.findtext("{*}encoded", "")
+        # CLI release HTML includes a large list of contributor links after the notes.
+        text = text.split("<h2>Changelog</h2>")[0] or text
+        items[uid] = entry(uid, date, title, text)
+    if not items or not any(x["version"] for x in items.values()):
+        raise ValueError("找不到 Codex CLI 更新，請確認 RSS")
+    return items
+
+
+class ReleaseNotes(HTMLParser):
+    """Collect headings and their public text, including headings with inline markup."""
+
+    def __init__(self):
+        super().__init__()
+        self.heading = None
+        self.sections = []
+        self.ignored = 0
+
+    def handle_starttag(self, tag, attrs):
+        if tag in ("script", "style"):
+            self.ignored += 1
+        elif tag in ("h1", "h2"):
+            self.heading = tag
+            self.sections.append((tag, [], []))
+
+    def handle_data(self, data):
+        if self.sections and not self.ignored:
+            self.sections[-1][1 if self.heading else 2].append(data)
+
+    def handle_endtag(self, tag):
+        if tag in ("script", "style"):
+            self.ignored -= 1
+        elif tag == self.heading:
+            self.heading = None
+
+
+def slug(title):
+    return re.sub("[^a-z0-9]+", "-", title.lower()).strip("-")
+
+
+def combine(raw_rss, raw_help):
+    items = parse_rss(raw_rss)
+    index = {(x["date"], slug(x["original"])): x["id"] for x in items.values()}
+    page = ReleaseNotes()
+    page.feed(raw_help.decode("utf-8"))
+    date = None
+    matched = 0
+    for tag, heading, body in page.sections:
+        title = " ".join("".join(heading).split())
+        if tag == "h1":
+            try:
+                date = datetime.strptime(title, "%B %d, %Y").date().isoformat()
+            except ValueError:
+                date = None
+            if date and date < START:
+                break
+        elif date and title:
+            matched += 1
+            key = (date, slug(title))
+            uid = ALIASES.get((date, title)) or index.get(key) or f"help-{date}-{key[1]}"
+            if uid in items:
+                items[uid]["help"] = title
+                if "ChatGPT" not in items[uid]["products"]:
+                    items[uid]["products"].insert(0, "ChatGPT")
+            else:
+                items[uid] = entry(uid, date, title, " ".join(body), True)
+    if not matched:
+        raise ValueError("找不到 ChatGPT 公告，請確認說明中心格式")
+    return items
+
+
+def decode_archive(raw):
+    if not raw.startswith(PREFIX):
+        raise ValueError("檔案格式錯誤")
+    archive = json.loads(raw.removeprefix(PREFIX).strip().removesuffix(";"))
+    validate(archive["items"])
+    return archive
+
+
+def read_archive(path):
+    return decode_archive(path.read_text(encoding="utf-8"))
+
+
+def published_history():
+    # A scheduled Pages deployment doesn't write to main. Read the last archive
+    # as JSON only, so entries remain available after falling out of the RSS feed.
+    try:
+        raw = download(SITE + "assets/updates.js")
+    except HTTPError as error:
+        if error.code == 404:
+            return []
+        raise
+    return decode_archive(raw.decode("utf-8"))["items"]
+
+
+def validate(items):
+    ids = set()
+    for x in items:
+        key = x["id"]
+        if not re.fullmatch(r"[\w-]+", key, re.ASCII) or key in ids:
+            raise ValueError(f"識別碼重複或格式錯誤 {key}")
+        ids.add(key)
+        datetime.strptime(x["date"], "%Y-%m-%d")
+        if x["version"] and not re.fullmatch(r"\d+(?:\.\d+){1,3}", x["version"]):
+            raise ValueError(f"版本格式錯誤 {key}")
+        if (not x["products"] or set(x["products"]) - {"Codex", "ChatGPT"}
+                or x["topic"] not in TOPICS or not x["original"]
+                or not x["title"] or not x["summary"] or not isinstance(x["points"], list)):
+            raise ValueError(f"內容格式錯誤 {key}")
+    if not ids:
+        raise ValueError("沒有可發布的資料")
+
+
+def merge(previous, current):
+    records = {x["id"]: x.copy() for x in previous}
+    # Preserve editorial copy. When a Help article later arrives via RSS, keep one card.
+    by_help = {(x["date"], slug(x["help"])): x["id"] for x in previous if x.get("help")}
+    for uid, row in current.items():
+        fresh = row.copy()
+        old = records.get(uid)
+        if fresh.get("help"):
+            alias = by_help.get((fresh["date"], slug(fresh["help"])))
+            if alias and alias != uid:
+                if uid.startswith("help-"):
+                    continue
+                old = records.pop(alias)
+        if old and not old["pending"]:
+            for field in ("title", "summary", "points", "products", "topic", "pending"):
+                fresh[field] = old[field]
+            if old.get("help"):
+                fresh.setdefault("help", old["help"])
+        records[uid] = fresh
+    items = sorted(records.values(), key=lambda x: x["date"], reverse=True)
+    validate(items)
+    return items
+
+
+def write_archive(path, items):
+    validate(items)
+    lines = [json.dumps(x, ensure_ascii=False) for x in items]
+    stamp = datetime.now(UTC).isoformat(timespec="minutes")
+    raw = PREFIX + '{"synced": "' + stamp + '", "items": [\n  ' + ",\n  ".join(lines) + "\n]};\n"
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(raw, encoding="utf-8")
+    tmp.replace(path)
+
+
+def write_feed(path, items):
+    rss = ET.Element("rss", version="2.0")
+    channel = ET.SubElement(rss, "channel")
+    ET.SubElement(channel, "title").text = "Codex 與 ChatGPT 更新日誌"
+    ET.SubElement(channel, "link").text = SITE
+    ET.SubElement(channel, "language").text = "zh-TW"
+    ET.SubElement(channel, "description").text = "非官方繁體中文更新摘要"
+    for item in items[:50]:
+        node = ET.SubElement(channel, "item")
+        ET.SubElement(node, "title").text = item["title"]
+        ET.SubElement(node, "description").text = item["summary"]
+        link = SITE + "#" + quote(item["id"])
+        ET.SubElement(node, "link").text = link
+        ET.SubElement(node, "guid").text = link
+        date = datetime.fromisoformat(item["date"]).replace(tzinfo=UTC)
+        ET.SubElement(node, "pubDate").text = format_datetime(date, usegmt=True)
+    ET.indent(rss)
+    ET.ElementTree(rss).write(path, encoding="utf-8", xml_declaration=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--refresh", action="store_true", help="從 OpenAI 同步")
+    parser.add_argument("--retain-published", action="store_true", help="保留前一次 Pages 發布的紀錄")
+    parser.add_argument("--build", action="store_true", help="產生 Pages 部署目錄")
+    args = parser.parse_args()
+    items = read_archive(ARCHIVE)["items"]
+    if args.retain_published:
+        if not args.refresh:
+            parser.error("--retain-published 必須搭配 --refresh")
+        local = {x["id"]: x for x in items}
+        items += [x for x in published_history() if x["id"] not in local]
+    if args.refresh:
+        fresh = combine(download(LEARN + "/rss.xml"), download(HELP))
+        items = merge(items, fresh)
+        write_archive(ARCHIVE, items)
+    write_feed(ROOT / "feed.xml", items)
+    if args.build:
+        target = ROOT / "dist"
+        (target / "assets").mkdir(parents=True, exist_ok=True)
+        for file in ("index.html", "feed.xml", "assets/updates.js", "assets/style.css",
+                     "assets/app.js", "assets/skyline.svg", "assets/mark.svg"):
+            shutil.copyfile(ROOT / file, target / file)
+    print(f"共 {len(items)} 則，待補摘要 {sum(x['pending'] for x in items)} 則")
+
+
+if __name__ == "__main__":
+    main()

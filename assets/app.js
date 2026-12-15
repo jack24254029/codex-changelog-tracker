@@ -1,0 +1,290 @@
+'use strict';
+
+const $ = selector => document.querySelector(selector);
+const $$ = selector => [...document.querySelectorAll(selector)];
+const icon = name => '<svg aria-hidden="true"><use href="#i-' + name + '"/></svg>';
+const { items, synced } = window.CHANGELOG;
+const home = 'https://jack24254029.github.io/codex-changelog-tracker/';
+const learn = 'https://learn.chatgpt.com/docs/changelog#';
+const help = 'https://help.openai.com/en/articles/6825453-chatgpt-release-notes';
+const pageSize = 24;
+let product = '', month = '', limit = pageSize, expandAll = false;
+let opened = new Set(), matches = [];
+
+function node(tag, className, text) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+
+const taipei = new Date(Date.parse(synced) + 8 * 3600000);
+$('#synced').textContent = taipei.toISOString().slice(0, 16).replaceAll('-', '/').replace('T', ' ');
+$('#synced').dateTime = synced;
+$('#synced').title = '台灣時間（UTC+8）';
+$('#total').textContent = '共 ' + items.length + ' 則更新';
+$('#feed-link').value = home + 'feed.xml';
+$('#day').min = items.at(-1).date;
+$('#day').max = items[0].date;
+$('#topic').add(new Option('全部類型', ''));
+for (const topic of new Set(items.map(x => x.topic))) $('#topic').add(new Option(topic, topic));
+
+function updateTheme() {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  $('#theme').innerHTML = icon(dark ? 'sun' : 'moon');
+  $('#theme').setAttribute('aria-pressed', String(dark));
+}
+$('#theme').onclick = () => {
+  const root = document.documentElement;
+  root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem('theme', root.dataset.theme); } catch {}
+  updateTheme();
+};
+updateTheme();
+
+function closeMenus(restore = false) {
+  for (const btn of $$('.menu > button[aria-expanded="true"]')) {
+    btn.setAttribute('aria-expanded', 'false');
+    btn.nextElementSibling.hidden = true;
+    if (restore) btn.focus();
+  }
+}
+for (const btn of $$('.menu > button')) {
+  btn.onclick = () => {
+    const show = btn.nextElementSibling.hidden;
+    closeMenus();
+    btn.setAttribute('aria-expanded', String(show));
+    btn.nextElementSibling.hidden = !show;
+  };
+}
+document.addEventListener('click', e => { if (!e.target.closest('.menu')) closeMenus(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeMenus(true);
+  if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.target.matches('input, select')) {
+    e.preventDefault();
+    closeMenus();
+    $('#search').focus();
+  }
+});
+$('#done').onclick = () => closeMenus(true);
+
+let toastTimer;
+async function copy(url) {
+  const toast = $('#toast');
+  try {
+    await navigator.clipboard.writeText(url);
+    toast.textContent = '已複製連結';
+    toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toast.hidden = true; }, 2000);
+  } catch {
+    window.prompt('複製連結', url);
+  }
+}
+$('#copy-feed').onclick = () => copy($('#feed-link').value);
+$('#feed-link').onclick = e => e.target.select();
+
+function source(label, url) {
+  const a = node('a', '', label);
+  a.href = url;
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  a.insertAdjacentHTML('beforeend', icon('external'));
+  return a;
+}
+
+function card(x) {
+  const article = node('article', 'entry');
+  article.id = x.id;
+  const summary = node('button', 'card-head');
+  const labels = node('span', 'labels');
+  for (const product of x.products) {
+    const badge = node('span', 'badge ' + product, product);
+    badge.insertAdjacentHTML('afterbegin', icon(product));
+    labels.append(badge);
+  }
+  labels.append(node('span', 'category', x.topic));
+  if (x.pending) labels.append(node('span', 'pending', '摘要待補'));
+  summary.append(labels, node('strong', '', x.title), node('span', 'description', x.summary));
+  summary.insertAdjacentHTML('beforeend', icon('chevron'));
+  const detail = node('div', 'detail');
+  detail.id = 'detail-' + x.id;
+  summary.setAttribute('aria-controls', detail.id);
+  if (x.points.length) {
+    const ul = node('ul');
+    x.points.forEach(point => ul.append(node('li', '', point)));
+    detail.append(ul);
+  }
+  detail.append(node('p', 'original', '原文標題　' + x.original));
+  const actions = node('div', 'actions');
+  if (!x.id.startsWith('help-')) actions.append(source('官方日誌', learn + x.id));
+  if (x.help) actions.append(source('說明中心', help + '#:~:text=' + encodeURIComponent(x.help).replaceAll('-', '%2D')));
+  if (x.version) actions.append(source('GitHub 版本', 'https://github.com/openai/codex/releases/tag/rust-v' + x.version));
+  const link = node('button', 'share', '複製連結');
+  link.insertAdjacentHTML('afterbegin', icon('link'));
+  link.onclick = () => copy((location.protocol === 'file:' ? home : location.href.split('#')[0]) + '#' + x.id);
+  actions.append(link);
+  detail.append(actions);
+  article.append(summary, detail);
+  function toggle(open) {
+    summary.setAttribute('aria-expanded', String(open));
+    detail.hidden = !open;
+  }
+  toggle(opened.has(x.id));
+  summary.onclick = () => {
+    if (detail.hidden) opened.add(x.id);
+    else opened.delete(x.id);
+    toggle(opened.has(x.id));
+    updateExpand();
+  };
+  return article;
+}
+
+function updateExpand() {
+  expandAll = matches.length > 0 && matches.every(x => opened.has(x.id));
+  $('#expand').hidden = !matches.length;
+  $('#expand span').textContent = expandAll ? '全部收合' : '全部展開';
+}
+
+function dateLabel(date) {
+  const [year, m, day] = date.split('-');
+  return year + ' 年 ' + Number(m) + ' 月' + (day ? ' ' + Number(day) + ' 日' : '');
+}
+
+function pickMonth(value) {
+  month = value;
+  $('#day').value = '';
+  render();
+  if ($('#browse').getBoundingClientRect().top < 0) $('#browse').scrollIntoView();
+}
+
+function showMonths(pool) {
+  const root = $('#months'), mobile = $('#mobile-date');
+  root.replaceChildren();
+  mobile.replaceChildren(new Option('全部日期', ''));
+  const counts = new Map([['', pool.length]]);
+  for (const item of pool) {
+    const key = item.date.slice(0, 7);
+    counts.set(key, (counts.get(key) || 0) + 1);
+  }
+  if (month && !counts.has(month)) counts.set(month, 0);
+  let year = '';
+  const selection = $('#day').value.slice(0, 7) || month;
+  for (const [key, count] of counts) {
+    if (key && key.slice(0, 4) !== year) {
+      year = key.slice(0, 4);
+      root.append(node('h3', '', year + ' 年'));
+    }
+    const btn = node('button', 'month', key ? Number(key.slice(-2)) + ' 月' : '全部日期');
+    btn.append(node('span', '', count));
+    btn.setAttribute('aria-pressed', String(key === selection));
+    btn.onclick = () => pickMonth(key);
+    root.append(btn);
+    if (key) mobile.add(new Option(dateLabel(key), key));
+  }
+  mobile.value = counts.has(selection) ? selection : '';
+}
+
+function showFilters() {
+  const bar = $('#active');
+  bar.replaceChildren();
+  const chips = [
+    [month && dateLabel(month), () => { month = ''; }],
+    [$('#day').value, () => { $('#day').value = ''; }],
+    [$('#topic').value, () => { $('#topic').value = ''; }],
+    [$('#sort').value === 'asc' && '由舊到新', () => { $('#sort').value = 'desc'; }],
+  ];
+  for (const [label, clear] of chips) {
+    if (!label) continue;
+    const btn = node('button', '', label);
+    btn.insertAdjacentHTML('beforeend', icon('x'));
+    btn.setAttribute('aria-label', '移除篩選 ' + label);
+    btn.onclick = () => { clear(); render(); };
+    bar.append(btn);
+  }
+  bar.hidden = !bar.childElementCount;
+  $('#filter-count').hidden = bar.hidden;
+  $('#filter-count').textContent = bar.childElementCount;
+}
+
+function showEntries() {
+  const list = $('#entries');
+  list.replaceChildren();
+  let day = '';
+  for (const item of matches.slice(0, limit)) {
+    if (day !== item.date) {
+      day = item.date;
+      const h = node('h2', 'date', dateLabel(day));
+      h.append(node('span', '', '週' + '日一二三四五六'[new Date(day).getUTCDay()]));
+      list.append(h);
+    }
+    list.append(card(item));
+  }
+  if (!matches.length) {
+    const empty = node('div', 'empty');
+    empty.innerHTML = icon('search') + '<h2>找不到符合條件的更新</h2><p>試試其他關鍵字，或清除目前的篩選條件。</p>';
+    const button = node('button', 'outline', '檢視全部更新');
+    button.onclick = reset;
+    empty.append(button);
+    list.append(empty);
+  }
+  $('#more').hidden = limit >= matches.length;
+  updateExpand();
+}
+
+const normalize = str => str.normalize('NFKC').toLowerCase();
+const indexed = items.map(x => [x, normalize([x.original, x.title, x.summary, ...x.points,
+  ...x.products, x.date, x.topic, x.version].join(' '))]);
+function render() {
+  const terms = normalize($('#search').value.trim()).split(/\s+/);
+  const date = $('#day').value || month;
+  const type = $('#topic').value;
+  const pool = indexed.filter(([x, text]) => (!product || x.products.includes(product))
+    && (!type || type === x.topic) && terms.every(term => text.includes(term))).map(([x]) => x);
+  matches = pool.filter(x => x.date.startsWith(date));
+  if ($('#sort').value === 'asc') matches.reverse();
+  limit = pageSize;
+  opened.clear();
+  for (const btn of $$('[data-product]')) btn.setAttribute('aria-pressed', String(btn.dataset.product === product));
+  $('#clear-query').hidden = !$('#search').value;
+  $('kbd').hidden = !$('#clear-query').hidden;
+  $('#result').textContent = '符合條件的更新共 ' + matches.length + ' 則';
+  showFilters();
+  showMonths(pool);
+  showEntries();
+}
+
+function reset() {
+  product = month = $('#search').value = $('#day').value = $('#topic').value = '';
+  $('#sort').value = 'desc';
+  closeMenus();
+  render();
+}
+$('#reset').onclick = reset;
+$('#expand').onclick = () => {
+  opened = new Set(expandAll ? [] : matches.map(x => x.id));
+  showEntries();
+};
+$('#more').onclick = () => { limit += pageSize; showEntries(); };
+$('#search').oninput = render;
+$('#clear-query').onclick = () => { $('#search').value = ''; render(); $('#search').focus(); };
+$('#topic').onchange = $('#sort').onchange = render;
+$('#day').onchange = () => { month = ''; render(); };
+$('#mobile-date').onchange = e => pickMonth(e.target.value);
+for (const btn of $$('[data-product]')) btn.onclick = () => { product = btn.dataset.product; render(); };
+
+function followHash() {
+  const id = location.hash.slice(1);
+  const target = items.find(x => x.id === id);
+  if (!target) return;
+  reset();
+  month = target.date.slice(0, 7);
+  render();
+  limit = Math.max(pageSize, matches.indexOf(target) + 1);
+  opened.add(id);
+  showEntries();
+  document.getElementById(id).scrollIntoView({ block: 'center' });
+}
+window.addEventListener('hashchange', followHash);
+render();
+followHash();
