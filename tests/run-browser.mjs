@@ -15,6 +15,26 @@ const chrome = spawn(process.env.CHROME || 'google-chrome', [
 const ended = once(chrome, 'exit');
 let sequence = 0, buffer = '';
 const replies = new Map();
+let phase = '啟動 Chrome';
+let lastCommand = '';
+let failure;
+let timer;
+function deadline(ms) {
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    failure = new Error(phase + ' 逾時，最後指令為 ' + lastCommand);
+    chrome.kill();
+  }, ms);
+}
+function failPending(reason) {
+  failure ??= new Error(phase + ' 期間 Chrome 中斷，狀態為 ' + reason);
+  for (const { fail } of replies.values()) fail(failure);
+  replies.clear();
+}
+chrome.once('exit', (code, signal) => failPending(signal || code));
+for (const pipe of [chrome.stdio[3], chrome.stdio[4]]) {
+  pipe.on('error', error => failPending(error.code));
+}
 chrome.stdio[4].setEncoding('utf8').on('data', chunk => {
   const messages = (buffer + chunk).split('\0');
   buffer = messages.pop();
@@ -29,6 +49,8 @@ chrome.stdio[4].setEncoding('utf8').on('data', chunk => {
 });
 
 function command(method, params = {}, sessionId) {
+  if (failure) throw failure;
+  lastCommand = method;
   const id = ++sequence;
   return new Promise((done, fail) => {
     replies.set(id, { done, fail });
@@ -49,10 +71,14 @@ const server = createServer((req, res) => {
   } catch { res.writeHead(404).end(); }
 });
 
-const timeout = setTimeout(() => { chrome.kill(); throw new Error('Chrome 測試逾時'); }, 30000);
 try {
+  // Give cold CI machines extra time before starting the interaction budget.
+  deadline(90000);
+  const info = await command('Browser.getVersion');
+  console.log('瀏覽器已就緒', info.product);
   const script = readFileSync('tests/browser.js', 'utf8');
   for (const width of [320, 390, 1440]) {
+    phase = width + 'px 載入頁面';
     const { targetId } = await command('Target.createTarget', { url: 'about:blank' });
     const { sessionId } = await command('Target.attachToTarget', { targetId, flatten: true });
     const send = (method, params) => command(method, params, sessionId);
@@ -66,6 +92,8 @@ try {
       });
       if (ready.result.value) break;
     }
+    phase = width + 'px 操作測試';
+    if (width === 320) deadline(30000);
     const { result, exceptionDetails } = await send('Runtime.evaluate', { expression: script });
     if (result.value !== 'passed') {
       throw new Error(width + 'px ' + (exceptionDetails?.exception?.description || '測試失敗'));
@@ -73,6 +101,7 @@ try {
     console.log(width + 'px 瀏覽器測試通過');
     await command('Target.closeTarget', { targetId });
   }
+  phase = '離線操作測試';
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
   const site = 'http://127.0.0.1:' + server.address().port + '/tracker/';
@@ -97,9 +126,9 @@ try {
   if (offline.result.value !== 'passed') throw Error(offline.exceptionDetails?.exception?.description || '離線操作失敗');
   console.log('離線讀取與操作測試通過');
 } finally {
+  clearTimeout(timer);
   if (server.listening) server.close();
   chrome.kill();
   await ended;
-  clearTimeout(timeout);
   rmSync(profile, { recursive: true, force: true, maxRetries: 3 });
 }
