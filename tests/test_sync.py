@@ -106,6 +106,13 @@ class SyncTests(unittest.TestCase):
         self.assertEqual(len(changed["revisions"]), 2)
         self.assertEqual(sync.fingerprint("a <b>b</b>"), sync.fingerprint(" a  b "))
 
+    def test_platform_highlights(self):
+        text = "Windows WSL2 Mac and Linux<h2>Changelog</h2>Ubuntu"
+        cli = sync.entry("v1", "2026-01-01", "Codex CLI 1.0.0", text)
+        self.assertEqual(cli["platforms"], ["Windows", "macOS", "WSL", "Linux"])
+        cli = sync.entry("v2", "2026-01-01", "Codex CLI 1.1.0", "<h2>Changelog</h2>Windows")
+        self.assertEqual(cli["platforms"], [])
+
     def test_quality_and_coverage(self):
         incoming = sync.combine(RSS, HELP)
         previous = list(incoming.values())

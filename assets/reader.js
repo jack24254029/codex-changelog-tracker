@@ -157,7 +157,9 @@ function showComparison() {
       list.replaceChildren(node('p', 'report-info', '目標版本必須高於目前版本。'));
       return;
     }
-    reportItems(releaseRange(releases, start.value, end.value), true);
+    const range = releaseRange(releases, start.value, end.value);
+    reportItems(range, true);
+    list.prepend(upgradePanel(range, start.value, end.value));
     const upgrade = node('button', 'upgrade-link', '查看目標版本安裝指令');
     upgrade.onclick = () => openGuide('升級指南', end.value);
     list.prepend(upgrade, source('在 GitHub 比較完整差異', 'https://github.com/openai/codex/compare/rust-v' +

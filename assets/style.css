@@ -343,3 +343,16 @@ footer {flex-wrap:wrap}
 }
 .watch-actions { position:sticky; bottom:0; padding-top:8px; background:var(--panel); border-top:1px solid var(--line); }
 .watch-actions button { font-size:13px; }
+
+.upgrade-analysis { overflow-wrap:anywhere; margin:12px 0; }
+.upgrade-analysis label { display:flex; align-items:baseline; gap:9px; margin:10px 0; cursor:pointer; }
+.upgrade-analysis input { accent-color:var(--green); flex:none; }
+.analysis-group { border-top:1px solid var(--line); padding:11px 0; }
+.analysis-group summary { color:var(--ink); font-weight:650; cursor:pointer; }
+.analysis-group p { margin-top:10px; }
+.event-select { border:1px solid var(--line); background:var(--panel); padding:7px; border-radius:8px; margin:6px 0; }
+.release-links { display:flex; align-items:center; flex-wrap:wrap; gap:8px; padding:6px 0; }
+.release-links strong { flex:0 0 78px; }
+#report-list .release-links a { margin:0; padding:4px 7px; background:var(--warm); border-radius:6px; }
+.release-links svg { display:none; }
+#report-list #upgrade-download { margin-top:10px; font-size:14px; white-space:normal; }

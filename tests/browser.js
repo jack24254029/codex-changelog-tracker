@@ -116,6 +116,20 @@
   get('#compare').click();
   change('#from-version', '0.175.0');
   change('#to-version', '0.177.1');
+  check(get('#upgrade-download') && !get('.upgrade-analysis').textContent.includes('codex apply'), 'lower boundary');
+  change('#from-version', '0.154.0');
+  const analysis = analyzeUpgrade(releaseRange(rows.filter(x => x.version), '0.154.0', '0.177.1'));
+  check(analysis.features.length && analysis.fixes.length && analysis.risk.some(e =>
+    e.text.includes('codex apply')), 'group changes and deprecations');
+  check(analysis.platforms.find(([name]) => name === 'WSL')[1].some(x => x.version === '0.175.0'), 'WSL');
+  all('.analysis-group').forEach(group => { group.open = true; });
+  change('.event-select', '實驗中');
+  check(get('.event-results').textContent.includes('語音'), 'experimental timeline');
+  change('.event-select', '改名');
+  check(!get('.event-results').textContent.includes('預設值'), 'filter events');
+  check(get('#report').scrollWidth <= get('#report').clientWidth, 'upgrade dialog width');
+  const md = upgradeMarkdown(releaseRange(rows.filter(x => x.version), '0.174.0', '0.175.0'), '0.174.0', '0.175.0');
+  check(md.includes('- [ ]') && md.includes('codex apply') && md.includes('WSL') && !md.includes('0.173.0'), 'upgrade report');
   get('.upgrade-link').click();
   check(get('#report-list').textContent.includes('@openai/codex@0.177.1'), 'selected target');
   get('#dismiss').click();

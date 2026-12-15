@@ -301,7 +301,7 @@ function showEntries() {
 
 const normalize = str => str.normalize('NFKC').toLowerCase();
 const indexed = items.map(x => [x, normalize([x.original, x.title, x.summary, ...x.points,
-  ...x.products, ...x.tags, ...(x.settings || []), x.impact, x.date, x.topic, x.version].join(' '))]);
+  ...x.products, ...x.tags, ...(x.platforms || []), ...(x.settings || []), x.impact, x.date, x.topic, x.version].join(' '))]);
 function render() {
   const terms = normalize($('#search').value.trim()).split(/\s+/);
   const date = $('#day').value || month;

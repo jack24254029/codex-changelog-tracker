@@ -170,6 +170,12 @@ def entry(uid, date, original, text, is_help=False):
                 version=version, title=title, summary=summary, points=[], pending=True)
     item["sources"] = {"說明中心" if is_help else "官方日誌": fingerprint(text)}
     if version:
+        # Use the highlights, excluding HTML attributes and the raw contributor list.
+        highlight = text.split("<h2>Changelog</h2>")[0]
+        plain = unescape(re.sub(r"<[^>]*>", " ", highlight))
+        platforms = {"Windows": r"\bWindows\b", "macOS": r"\bmacOS\b|\bMac\b",
+                     "WSL": r"\bWSL2?\b", "Linux": r"\b(?:Linux|Ubuntu|Fedora)\b"}
+        item["platforms"] = [k for k, pattern in platforms.items() if re.search(pattern, plain, re.I)]
         setting_terms = {"config.toml": r"\bconfig\.toml\b", "AGENTS.md": r"\bAGENTS\.md\b",
                          "功能旗標": r"\bfeatures\.\w+|/experimental\b|\bexperimental flags?\b"}
         settings = [key for key, pattern in setting_terms.items() if re.search(pattern, text, re.I)]
@@ -434,7 +440,7 @@ def build_site(target, items, stamp, health=None):
     for key, (label, test) in FEEDS.items():
         write_feed(target / f"feed-{key}.xml", [x for x in items if test(x)], label)
     files = ["index.html", "manifest.webmanifest", "assets/style.css", "assets/app.js",
-             "assets/reader.js", "assets/guide.js", "assets/personal.js", "assets/site.js", "assets/skyline.svg",
+             "assets/reader.js", "assets/guide.js", "assets/personal.js", "assets/upgrade.js", "assets/site.js", "assets/skyline.svg",
              "assets/mark.svg", "assets/icon-192.png", "assets/icon-512.png"]
     for file in files:
         shutil.copyfile(ROOT / file, target / file)
