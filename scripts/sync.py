@@ -440,7 +440,8 @@ def build_site(target, items, stamp, health=None):
     for key, (label, test) in FEEDS.items():
         write_feed(target / f"feed-{key}.xml", [x for x in items if test(x)], label)
     files = ["index.html", "manifest.webmanifest", "assets/style.css", "assets/app.js",
-             "assets/reader.js", "assets/guide.js", "assets/personal.js", "assets/upgrade.js", "assets/site.js", "assets/skyline.svg",
+             "assets/reader.js", "assets/guide.js", "assets/personal.js", "assets/upgrade.js",
+             "assets/stats.js", "assets/site.js", "assets/skyline.svg",
              "assets/mark.svg", "assets/icon-192.png", "assets/icon-512.png"]
     for file in files:
         shutil.copyfile(ROOT / file, target / file)

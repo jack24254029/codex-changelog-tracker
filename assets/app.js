@@ -19,6 +19,7 @@ const readingFilters = { important: false, unread: false, saved: false };
 let following = false;
 const reader = loadReader(items, () => localStorage, () => { $('#storage-note').hidden = false; });
 setupReadingTools();
+$('#stats').onclick = openStats;
 $('#profile').onclick = () => openProfile();
 $('#guide').onclick = () => openGuide('升級指南');
 $('#share-filters').onclick = () => copy(filterLink());
@@ -354,6 +355,7 @@ for (const btn of $$('[data-product]')) btn.onclick = () => { product = btn.data
 
 function followHash() {
   const id = location.hash.slice(1);
+  if (id === 'statistics') return openStats();
   if (id.startsWith('filters?')) return applyFilters(id.slice(8));
   const target = items.find(x => x.id === id);
   if (!target) return;
