@@ -20,7 +20,7 @@ function readProfile(raw) {
 }
 
 function follows(x, watch) {
-  const labels = [...x.products, ...x.tags, x.topic, ...(x.settings || [])];
+  const labels = [...x.products, ...x.tags, ...(x.platforms || []), x.topic, ...(x.settings || [])];
   return Object.values(watch).every(values => !values.length || values.some(tag => labels.includes(tag)));
 }
 
