@@ -16,8 +16,10 @@ const pageSize = 24;
 let product = '', month = '', limit = pageSize, expandAll = false;
 let opened = new Set(), matches = [];
 const readingFilters = { important: false, unread: false, saved: false };
+let following = false;
 const reader = loadReader(items, () => localStorage, () => { $('#storage-note').hidden = false; });
 setupReadingTools();
+$('#profile').onclick = () => openProfile();
 $('#guide').onclick = () => openGuide('升級指南');
 $('#share-filters').onclick = () => copy(filterLink());
 
@@ -192,6 +194,7 @@ function card(x) {
   summary.onclick = () => {
     if (detail.hidden) {
       opened.add(x.id);
+      reader.record(x.id);
       if (!readingFilters.unread && reader.unread.has(x.id)) change(reader.unread, 'unread');
     }
     else opened.delete(x.id);
@@ -250,6 +253,7 @@ function showFilters() {
   const bar = $('#active');
   bar.replaceChildren();
   const chips = [
+    [following && '只看追蹤', () => { following = false; }],
     [$('#pending').checked && '待補摘要', () => { $('#pending').checked = false; }],
     [month && dateLabel(month), () => { month = ''; }],
     [$('#day').value, () => { $('#day').value = ''; }],
@@ -305,6 +309,7 @@ function render() {
   const tag = $('#tag').value;
   const pending = $('#pending').checked;
   const pool = indexed.filter(([x, text]) => (!product || x.products.includes(product))
+    && (!following || follows(x, reader.profile.watch))
     && (!readingFilters.important || x.impact)
     && (!readingFilters.saved || reader.saved.has(x.id))
     && (!readingFilters.unread || reader.unread.has(x.id))
@@ -330,6 +335,7 @@ function reset() {
   product = month = $('#tag').value = $('#search').value = $('#day').value = $('#topic').value = '';
   $('#sort').value = 'desc';
   $('#pending').checked = false;
+  following = false;
   closeMenus();
   render();
 }
@@ -356,10 +362,13 @@ function followHash() {
   render();
   limit = Math.max(pageSize, matches.indexOf(target) + 1);
   if (reader.unread.delete(id)) { reader.persist(); syncReadingTools(); }
+  reader.record(id);
   opened.add(id);
   showEntries();
   document.getElementById(id).scrollIntoView({ block: 'center' });
 }
 window.addEventListener('hashchange', followHash);
-render();
-followHash();
+if (location.hash || !loadHome()) {
+  render();
+  followHash();
+}
