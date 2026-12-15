@@ -60,3 +60,9 @@ node tests/run-browser.mjs
 - 點選頁首「最後檢查」查看台灣時間的來源檢查、資料版本、待審異動與待補摘要數。超過 36 小時未成功檢查會顯示「檢查逾時」。用「篩選」裡的「只看待補摘要」即可列出已公開但仍缺摘要的文章。
 - 可訂閱 [全部](https://jack24254029.github.io/codex-changelog-tracker/feed.xml)、[Codex](https://jack24254029.github.io/codex-changelog-tracker/feed-codex.xml)、[ChatGPT](https://jack24254029.github.io/codex-changelog-tracker/feed-chatgpt.xml)、[CLI](https://jack24254029.github.io/codex-changelog-tracker/feed-cli.xml) 或 [重大更新](https://jack24254029.github.io/codex-changelog-tracker/feed-important.xml)。各清單提供最近 50 則符合條件的文章。
 - 首次連線載入並完成快取後，可離線閱讀公開日誌。支援的瀏覽器可透過頁尾按鈕或瀏覽器選單安裝到裝置。看到「有新版日誌」時按一下重新整理。外部文件、原始公告和線上 RSS 仍需要網路。
+
+## 來源修訂與資料檢查（v1.4）
+
+自 v1.4 起，為已收錄公告建立文字比對基準。兩個來源分別計算章節指紋，忽略排版與 CLI 貢獻者清單。相同識別碼的標題、日期或內文變更會進入資料 PR，請人工核對原文與保留的繁中摘要。合併後展開「已修訂」卡片可看初次發布日期、偵測時間與變動欄位。無法回溯基準以前的修訂，說明中心更名若連帶改變識別碼，需要人工確認合併。
+
+檢查重複識別碼、版本、同日標題、缺漏欄位、日期、常見簡體及用語。新摘要可標示待補。來源大量縮減或可見日期範圍內的已知 CLI 版本消失時會停止部署，不因官方跳號就判定漏版。部署後自動比對核准資料、前端、五份 RSS，並在 Chrome 操作正式站的搜尋與篩選。

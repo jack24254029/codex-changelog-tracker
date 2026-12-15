@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+const live = process.argv.includes('--live');
 const profile = mkdtempSync(join(tmpdir(), 'tracker-test-'));
 const chrome = spawn(process.env.CHROME || 'google-chrome', [
   '--headless', '--disable-gpu', '--disable-background-networking', '--no-first-run',
@@ -83,17 +84,18 @@ try {
     const { sessionId } = await command('Target.attachToTarget', { targetId, flatten: true });
     const send = (method, params) => command(method, params, sessionId);
     await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width < 600 });
-    const url = pathToFileURL(resolve('dist/index.html')).href;
+    const url = live ? 'https://jack24254029.github.io/codex-changelog-tracker/' :
+      pathToFileURL(resolve('dist/index.html')).href;
     await send('Page.navigate', { url });
     for (;;) {
       await new Promise(done => setTimeout(done, 75));
       const ready = await send('Runtime.evaluate', {
-        expression: "document.readyState === 'complete' && location.protocol === 'file:'",
+        expression: "document.readyState === 'complete' && location.href === " + JSON.stringify(url),
       });
       if (ready.result.value) break;
     }
     phase = width + 'px 操作測試';
-    if (width === 320) deadline(30000);
+    deadline(30000);
     const { result, exceptionDetails } = await send('Runtime.evaluate', { expression: script });
     if (result.value !== 'passed') {
       throw new Error(width + 'px ' + (exceptionDetails?.exception?.description || '測試失敗'));
@@ -101,6 +103,16 @@ try {
     console.log(width + 'px 瀏覽器測試通過');
     await command('Target.closeTarget', { targetId });
   }
+  if (!live) await testOffline(script);
+} finally {
+  clearTimeout(timer);
+  if (server.listening) server.close();
+  chrome.kill();
+  await ended;
+  rmSync(profile, { recursive: true, force: true, maxRetries: 3 });
+}
+
+async function testOffline(script) {
   phase = '離線操作測試';
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -125,10 +137,4 @@ try {
   const offline = await send('Runtime.evaluate', {expression: script});
   if (offline.result.value !== 'passed') throw Error(offline.exceptionDetails?.exception?.description || '離線操作失敗');
   console.log('離線讀取與操作測試通過');
-} finally {
-  clearTimeout(timer);
-  if (server.listening) server.close();
-  chrome.kill();
-  await ended;
-  rmSync(profile, { recursive: true, force: true, maxRetries: 3 });
 }

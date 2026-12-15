@@ -8,9 +8,9 @@ import subprocess
 from pathlib import Path
 
 if __package__:
-    from .sync import decode_archive, read_archive
+    from .sync import decode_archive, read_archive, write_archive
 else:
-    from sync import decode_archive, read_archive
+    from sync import decode_archive, read_archive, write_archive
 
 REPOSITORY = "jack24254029/codex-changelog-tracker"
 AUTHOR = "41898282+github-actions[bot]@users.noreply.github.com"
@@ -43,7 +43,8 @@ def propose():
     head = run("git", "rev-parse", "HEAD")
     if head != run("git", "ls-remote", "origin", "refs/heads/main").split()[0]:
         raise RuntimeError("main 已更新，請從新版重新執行")
-    candidate = read_archive(PROPOSAL / "updates.js")["items"]
+    archive = read_archive(PROPOSAL / "updates.js")
+    candidate = archive["items"]
     if candidate == read_archive(Path("assets/updates.js"))["items"]:
         print("內容未變更，不建立 PR")
         return
@@ -56,6 +57,16 @@ def propose():
         if previous != pr["headRefOid"]:
             raise RuntimeError("資料分支剛有新提交，停止更新")
         existing = decode_archive(run("git", "show", previous + ":assets/updates.js"))["items"]
+        # Keep the first observation time across daily runs of an open proposal.
+        prior = {x["id"]: x for x in existing}
+        restored = False
+        for row in candidate:
+            old = prior.get(row["id"], {})
+            if (row.get("revisions") and old.get("revisions")
+                    and old.get("sources") == row.get("sources")
+                    and row["revisions"][-1]["changes"] == old["revisions"][-1]["changes"]):
+                restored = True
+                row["revisions"][-1]["detected"] = old["revisions"][-1]["detected"]
         if existing == candidate:
             print("相同更新已在審核中")
             return
@@ -66,6 +77,8 @@ def propose():
         if subprocess.run(["git", "merge-base", "--is-ancestor", head, previous]).returncode:
             print("main 已前進，保留既有 PR 待人工處理")
             return
+        if restored:
+            write_archive(PROPOSAL / "updates.js", candidate, archive["synced"])
         run("git", "switch", "-c", branch, previous)
     else:
         branch = PREFIX + str(int(os.environ["GITHUB_RUN_ID"]))

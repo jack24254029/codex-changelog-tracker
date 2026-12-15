@@ -120,6 +120,7 @@ function card(x) {
   const unread = node('span', 'unread', '未讀');
   unread.hidden = !reader.unread.has(x.id);
   labels.append(unread);
+  if (x.revisions?.length) labels.append(node('span', 'category', '已修訂'));
   if (x.pending) labels.append(node('span', 'pending', '摘要待補'));
   summary.append(labels, node('strong', '', x.title), node('span', 'description', x.summary));
   summary.insertAdjacentHTML('beforeend', icon('chevron'));
@@ -141,6 +142,16 @@ function card(x) {
     detail.append(tags);
   }
   detail.append(node('p', 'original', '原文標題　' + x.original));
+  if (x.revisions?.length) {
+    const log = node('details', 'revision-history');
+    log.append(node('summary', '', '修訂紀錄 · 初次發布 ' + x.published + ' · 最近偵測 ' +
+      localTime(x.revisions.at(-1).detected)));
+    for (const revision of [...x.revisions].reverse()) {
+      log.append(node('p', '', localTime(revision.detected) + '　' + revision.changes.join('、')));
+    }
+    log.append(node('small', '', '顯示本站偵測時間（台灣時間），實際更新時間以官方為準。'));
+    detail.append(log);
+  }
   const actions = node('div', 'actions');
   if (!x.id.startsWith('help-')) actions.append(source('官方日誌', learn + x.id));
   if (x.help) actions.append(source('說明中心', help + '#:~:text=' + encodeURIComponent(x.help).replaceAll('-', '%2D')));
