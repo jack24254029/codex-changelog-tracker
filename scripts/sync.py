@@ -1,6 +1,7 @@
 """Build a static archive from the public OpenAI changelog and ChatGPT release notes."""
 
 import argparse
+import hashlib
 import json
 import re
 import shutil
@@ -288,20 +289,29 @@ def merge(previous, current):
     return items
 
 
-def write_archive(path, items, stamp=None):
+def write_archive(path, items, stamp=None, health=None):
     validate(items)
     lines = [json.dumps(annotate(x.copy()), ensure_ascii=False) for x in items]
     stamp = stamp or datetime.now(UTC).isoformat(timespec="minutes")
-    raw = PREFIX + '{"synced": "' + stamp + '", "items": [\n  ' + ",\n  ".join(lines) + "\n]};\n"
+    header = json.dumps({"synced": stamp, **(health or {})}, ensure_ascii=False)
+    raw = PREFIX + header[:-1] + ', "items": [\n  ' + ",\n  ".join(lines) + "\n]};\n"
     tmp = path.with_suffix(".tmp")
     tmp.write_text(raw, encoding="utf-8")
     tmp.replace(path)
 
 
-def write_feed(path, items):
+FEEDS = {
+    "codex": ("Codex", lambda item: "Codex" in item["products"]),
+    "chatgpt": ("ChatGPT", lambda item: "ChatGPT" in item["products"]),
+    "cli": ("Codex CLI", lambda item: bool(item["version"])),
+    "important": ("重大更新", lambda item: bool(item["impact"])),
+}
+
+
+def write_feed(path, items, label="Codex 與 ChatGPT"):
     rss = ET.Element("rss", version="2.0")
     channel = ET.SubElement(rss, "channel")
-    ET.SubElement(channel, "title").text = "Codex 與 ChatGPT 更新日誌"
+    ET.SubElement(channel, "title").text = label + " 更新日誌"
     ET.SubElement(channel, "link").text = SITE
     ET.SubElement(channel, "language").text = "zh-TW"
     ET.SubElement(channel, "description").text = "非官方繁體中文更新摘要"
@@ -318,13 +328,63 @@ def write_feed(path, items):
     ET.ElementTree(rss).write(path, encoding="utf-8", xml_declaration=True)
 
 
+def proposed_changes(current, incoming):
+    """Ignore timestamps, but include additions, corrected records and merged IDs."""
+    before = {x["id"]: x for x in current}
+    after = {x["id"]: annotate(x.copy()) for x in merge(current, incoming)}
+    changes = sum(before.get(uid) != after.get(uid) for uid in before.keys() | after.keys())
+    return list(after.values()), changes
+
+
+def prepare_review(items, incoming, directory):
+    candidate, changes = proposed_changes(items, incoming)
+    checked = datetime.now(UTC).isoformat(timespec="minutes")
+    if changes:
+        directory.mkdir(parents=True, exist_ok=True)
+        write_archive(directory / "updates.js", candidate, checked)
+        write_feed(directory / "feed.xml", candidate)
+    print(f"官方來源檢查完成，{changes} 筆變更待審核")
+    return {"checked": checked, "awaiting": changes}
+
+
+def build_site(target, items, stamp, health=None):
+    (target / "assets").mkdir(parents=True, exist_ok=True)
+    items = [annotate(x.copy()) for x in items]
+    write_archive(target / "assets/updates.js", items, stamp, health)
+    write_feed(target / "feed.xml", items)
+    for key, (label, test) in FEEDS.items():
+        write_feed(target / f"feed-{key}.xml", [x for x in items if test(x)], label)
+    files = ["index.html", "manifest.webmanifest", "assets/style.css", "assets/app.js",
+             "assets/reader.js", "assets/guide.js", "assets/site.js", "assets/skyline.svg",
+             "assets/mark.svg", "assets/icon-192.png", "assets/icon-512.png"]
+    for file in files:
+        shutil.copyfile(ROOT / file, target / file)
+    # Give each published snapshot an immutable, project-specific offline cache.
+    files.append("assets/updates.js")
+    digest = hashlib.sha256()
+    for file in files:
+        digest.update((target / file).read_bytes())
+    worker = (ROOT / "sw.js").read_text(encoding="utf-8")
+    worker = worker.replace("/*BUILD_ID*/'dev'", json.dumps(digest.hexdigest()[:20]))
+    worker = worker.replace("/*SHELL_FILES*/[]", json.dumps(files))
+    (target / "sw.js").write_text(worker, encoding="utf-8")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--refresh", action="store_true", help="從 OpenAI 同步")
     parser.add_argument("--retain-published", action="store_true", help="保留前一次 Pages 發布的紀錄")
     parser.add_argument("--build", action="store_true", help="產生 Pages 部署目錄")
+    parser.add_argument("--review", action="store_true", help="比對上游並將提案與已審核網站分開")
     args = parser.parse_args()
-    items = read_archive(ARCHIVE)["items"]
+    if args.review and (args.refresh or not args.build):
+        parser.error("--review 需要 --build 且不可搭配 --refresh")
+    archive = read_archive(ARCHIVE)
+    items = archive["items"]
+    health = None
+    if args.review:
+        incoming = combine(download(LEARN + "/rss.xml"), download(HELP))
+        health = prepare_review(items, incoming, ROOT / ".cache/proposal")
     if args.retain_published:
         if not args.refresh:
             parser.error("--retain-published 必須搭配 --refresh")
@@ -334,14 +394,10 @@ def main():
         fresh = combine(download(LEARN + "/rss.xml"), download(HELP))
         items = merge(items, fresh)
         write_archive(ARCHIVE, items)
-    write_feed(ROOT / "feed.xml", items)
+    if not args.review:
+        write_feed(ROOT / "feed.xml", items)
     if args.build:
-        target = ROOT / "dist"
-        (target / "assets").mkdir(parents=True, exist_ok=True)
-        write_archive(target / "assets/updates.js", items, read_archive(ARCHIVE)["synced"])
-        for file in ("index.html", "feed.xml", "assets/style.css",
-                     "assets/app.js", "assets/reader.js", "assets/guide.js", "assets/skyline.svg", "assets/mark.svg"):
-            shutil.copyfile(ROOT / file, target / file)
+        build_site(ROOT / "dist", items, read_archive(ARCHIVE)["synced"], health)
     print(f"共 {len(items)} 則，待補摘要 {sum(x['pending'] for x in items)} 則")
 
 

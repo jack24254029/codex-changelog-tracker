@@ -28,9 +28,10 @@ function node(tag, className, text) {
   return el;
 }
 
-const taipei = new Date(Date.parse(synced) + 8 * 3600000);
+const checked = window.CHANGELOG.checked || synced;
+const taipei = new Date(Date.parse(checked) + 8 * 3600000);
 $('#synced').textContent = taipei.toISOString().slice(0, 16).replaceAll('-', '/').replace('T', ' ');
-$('#synced').dateTime = synced;
+$('#synced').dateTime = checked;
 $('#synced').title = '台灣時間（UTC+8）';
 $('#total').textContent = '共 ' + items.length + ' 則更新';
 $('#feed-link').value = home + 'feed.xml';
@@ -238,6 +239,7 @@ function showFilters() {
   const bar = $('#active');
   bar.replaceChildren();
   const chips = [
+    [$('#pending').checked && '待補摘要', () => { $('#pending').checked = false; }],
     [month && dateLabel(month), () => { month = ''; }],
     [$('#day').value, () => { $('#day').value = ''; }],
     [$('#tag').value && '#' + $('#tag').value, () => { $('#tag').value = ''; }],
@@ -290,10 +292,12 @@ function render() {
   const date = $('#day').value || month;
   const type = $('#topic').value;
   const tag = $('#tag').value;
+  const pending = $('#pending').checked;
   const pool = indexed.filter(([x, text]) => (!product || x.products.includes(product))
     && (!readingFilters.important || x.impact)
     && (!readingFilters.saved || reader.saved.has(x.id))
     && (!readingFilters.unread || reader.unread.has(x.id))
+    && (!pending || x.pending)
     && (!tag || x.tags.includes(tag))
     && (!type || type === x.topic) && terms.every(term => text.includes(term))).map(([x]) => x);
   matches = pool.filter(x => x.date.startsWith(date));
@@ -314,6 +318,7 @@ function reset() {
   for (const key of Object.keys(readingFilters)) readingFilters[key] = false;
   product = month = $('#tag').value = $('#search').value = $('#day').value = $('#topic').value = '';
   $('#sort').value = 'desc';
+  $('#pending').checked = false;
   closeMenus();
   render();
 }
@@ -325,7 +330,7 @@ $('#expand').onclick = () => {
 $('#more').onclick = () => { limit += pageSize; showEntries(); };
 $('#search').oninput = render;
 $('#clear-query').onclick = () => { $('#search').value = ''; render(); $('#search').focus(); };
-$('#tag').onchange = $('#topic').onchange = $('#sort').onchange = render;
+$('#pending').onchange = $('#tag').onchange = $('#topic').onchange = $('#sort').onchange = render;
 $('#day').onchange = () => { month = ''; render(); };
 $('#mobile-date').onchange = e => pickMonth(e.target.value);
 for (const btn of $$('[data-product]')) btn.onclick = () => { product = btn.dataset.product; render(); };

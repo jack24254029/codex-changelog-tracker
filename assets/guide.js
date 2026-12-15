@@ -5,7 +5,7 @@ function filterLink() {
   const values = {
     product, month, q: $('#search').value.trim(), tag: $('#tag').value, topic: $('#topic').value,
     day: $('#day').value, order: $('#sort').value === 'asc' ? 'asc' : '',
-    important: readingFilters.important ? '1' : '',
+    important: readingFilters.important ? '1' : '', pending: $('#pending').checked ? '1' : '',
   };
   const params = new URLSearchParams(Object.entries(values).filter(([, value]) => value));
   return home + '#filters?' + params;
@@ -24,6 +24,7 @@ function applyFilters(fragment) {
   if (!$('#day').value && /^\d{4}-(0[1-9]|1[0-2])$/.test(params.get('month'))) month = params.get('month');
   if (params.get('order') === 'asc') $('#sort').value = 'asc';
   readingFilters.important = params.get('important') === '1';
+  $('#pending').checked = params.get('pending') === '1';
   render();
   $('#browse').scrollIntoView();
 }

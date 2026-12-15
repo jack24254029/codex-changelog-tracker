@@ -9,7 +9,7 @@
 - [OpenAI 合併日誌](https://learn.chatgpt.com/docs/changelog)的[公開 RSS](https://learn.chatgpt.com/docs/changelog/rss.xml)涵蓋 Codex 和部分 ChatGPT 公告，首批紀錄可回溯到 2025 年 5 月。
 - 另收錄 [ChatGPT 版本紀錄](https://help.openai.com/en/articles/6825453-chatgpt-release-notes)自 2026 年 11 月起的公告。依日期及標題合併，異名的同一則公告可在 `scripts/sync.py` 的 `ALIASES` 加入對應。
 - 首批 248 則已整理繁中標題和摘要，官方沒有列出內容的 CLI 版本只提供版本資訊與連結。新項目自動整理分類、版本與關鍵字並標示「摘要待補」。產品分類採規則判斷，可能需要人工調整。
-- 未使用模型、付費翻譯服務或通知機器人。版面與程式自行製作，功能參考 [Claude Changelog Tracker](https://github.com/z0furu/claude-changelog-tracker)。
+- 每日同步只使用公開來源，不會呼叫付費翻譯服務或通知機器人。版面與程式自行製作，功能參考 [Claude Changelog Tracker](https://github.com/z0furu/claude-changelog-tracker)。
 
 ## 本機使用
 
@@ -26,19 +26,21 @@ node --check assets/app.js
 node tests/run-browser.mjs
 ```
 
-瀏覽器測試會尋找 google-chrome，也可透過 `CHROME` 指定執行檔路徑。測試使用暫存目錄，不會開啟現有瀏覽器設定檔。
+瀏覽器測試會尋找 google-chrome，也可透過 `CHROME` 指定執行檔路徑。測試使用暫存目錄與獨立瀏覽器設定檔。離線驗證期間會在本機回送位址提供暫時的網站，測試會關閉連線再重新開啟日誌。
 
 ## 補寫摘要
 
-1. 在功能分支執行 `python3 scripts/sync.py --retain-published --refresh`，帶回已上線的歷史項目。
+1. 在資料 PR 的分支或由最新 `main` 建立的功能分支補寫摘要。若要手動抓取新公告，可執行 `python3 scripts/sync.py --refresh`。
 2. 編輯 `assets/updates.js` 中標記為 `"pending": true` 的項目。核對原文後調整 `products`、`topic`、`title`、`summary`、`points`，最後將 `pending` 設為 `false`。保留原始識別碼、日期、版本與英文標題。
 3. 重新建置並執行測試，將資料檔和 `feed.xml` 的變更一起送 PR。後續同步會沿用已整理的摘要。
 
 ## 發布
 
 - GitHub Pages 的來源選擇 GitHub Actions。PR 目標為 `main` 時執行離線驗證，包含 320px、390px、1440px 的 Chrome 操作測試。
-- 合併至 `main` 後自動同步、測試和發布。每日排程為台灣時間 08:17，實際啟動時間依 GitHub 排程而定。亦可從 Actions 選擇 `main` 手動執行。
-- 工作流程先讀取前次公開的資料檔，以保留已經離開 RSS 的文章，再合併新的官方公告。只部署 `dist/` 中的網站檔案，排程不會寫回 Git 分支。時間顯示採台灣時間，文章日期沿用官方公告。
+- 合併至 `main` 後檢查來源、測試並發布已核准的紀錄。每日排程為台灣時間 08:17，實際啟動時間依 GitHub 排程而定。亦可從 Actions 選擇 `main` 手動執行。
+- 排程或手動執行時比對兩個官方來源，僅在內容有變時建立或更新 `automation/changelog-*` 資料 PR。相同內容、已有人工修改或目標分支已前進時，不覆寫待審分支。維護者可在現有 PR 補寫摘要或另開後續 PR。
+- `python3 scripts/sync.py --review --build` 可在本機比對來源。待審資料只放在 `.cache/proposal/`，實際發布的 `dist/` 只包含主分支資料和本次檢查狀態。排程不會核准或合併 PR。維護者合併後才會更新公開文章與 RSS。
+- 儲存庫需開啟 Actions 建立及核准 PR 的合併權限選項。預設權限仍為唯讀，只有提出資料 PR 的工作具有內容與 PR 寫入權限。GitHub 可能要求維護者在機器人 PR 按下 **Approve workflows to run** 才執行 CI，詳見 [GitHub 觸發工作流程說明](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow)。
 - 載入或驗證失敗時不會部署。可在 Actions 查看失敗步驟，修正解析規則後重跑。若需復原，從可用的版本建立修復 PR。
 
 ## 閱讀與比較
@@ -52,3 +54,9 @@ node tests/run-browser.mjs
 「篩選」中的「複製篩選網址」會把產品、日期、類型、標籤、排序、重大更新和搜尋文字放在網址片段。分享前請確認關鍵字適合公開，收藏和未讀狀態不會附上。
 
 「開發指南」提供依本站所收錄版本產生的 npm 安裝指令、CLI 設定異動、模型公告沿革與範例。指令只供複製，本站不會執行。比較 CLI 版本時可以直接開啟目標版本的安裝指令。設定異動擷取自公開發行重點，歷史建議可能已有後續變更，請搭配連結的官方文件查閱。
+
+## 同步狀態、訂閱與離線閱讀
+
+- 點選頁首「最後檢查」查看台灣時間的來源檢查、資料版本、待審異動與待補摘要數。超過 36 小時未成功檢查會顯示「檢查逾時」。用「篩選」裡的「只看待補摘要」即可列出已公開但仍缺摘要的文章。
+- 可訂閱 [全部](https://jack24254029.github.io/codex-changelog-tracker/feed.xml)、[Codex](https://jack24254029.github.io/codex-changelog-tracker/feed-codex.xml)、[ChatGPT](https://jack24254029.github.io/codex-changelog-tracker/feed-chatgpt.xml)、[CLI](https://jack24254029.github.io/codex-changelog-tracker/feed-cli.xml) 或 [重大更新](https://jack24254029.github.io/codex-changelog-tracker/feed-important.xml)。各清單提供最近 50 則符合條件的文章。
+- 首次連線載入並完成快取後，可離線閱讀公開日誌。支援的瀏覽器可透過頁尾按鈕或瀏覽器選單安裝到裝置。看到「有新版日誌」時按一下重新整理。外部文件、原始公告和線上 RSS 仍需要網路。
