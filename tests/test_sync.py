@@ -52,6 +52,16 @@ class SyncTests(unittest.TestCase):
         self.assertEqual(result[1]["summary"], "先前整理")
         self.assertEqual(result[1]["id"], "codex-chat")
 
+    def test_classification_uses_release_content(self):
+        def classify(title):
+            return sync.annotate(sync.entry("example", "2026-01-01", title, ""))
+        self.assertEqual(classify("WSL Hooks and MCP")["tags"], ["MCP", "Hooks", "Windows", "WSL"])
+        self.assertEqual(classify("Breaking changes to CLI")["impact"], "不相容變更")
+        self.assertEqual(classify("Price increase in ChatGPT")["impact"], "價格異動")
+        self.assertEqual(classify("Model retired")["impact"], "退役與停用")
+        self.assertEqual(classify("Bug fixes")["kind"], "問題修正")
+        self.assertFalse(classify("ChatGPT for iOS")["impact"])
+
     def test_bad_sources_do_not_replace_data(self):
         for bad in [b"<rss/>", RSS.replace(b"learn.chatgpt.com", b"other.invalid")]:
             with self.assertRaises(ValueError):

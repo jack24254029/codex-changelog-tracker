@@ -34,6 +34,53 @@ TERMS = re.compile(
 )
 
 
+TAG_PATTERNS = {
+    "MCP": r"(?<![A-Za-z])MCP(?![A-Za-z])", "Skills": r"\bskills?\b|技能",
+    "Hooks": r"\bhooks?\b|掛鉤", "Windows": r"Windows|WSL", "WSL": r"\bWSL\b",
+    "macOS": r"\bMac(?:OS)?\b|Finder", "Linux": r"\bLinux\b|Ubuntu|Fedora",
+    "iOS": r"iOS|iPad|iPhone", "Android": r"Android", "IDE": r"\bIDE\b|VS Code|Cursor|Zed",
+    "Git": r"\bGit\b|GitHub|工作樹|worktree|合併請求", "GitHub": r"GitHub",
+    "API": r"\bAPI\b", "外掛": r"外掛|plugin", "語音": r"語音|聽寫|voice",
+    "自動化": r"自動化|排程|automation", "雲端": r"雲端|\bCloud\b|Bedrock|Vertex AI",
+    "代理程式": r"代理程式|agents?\b", "用量": r"額度|點數|用量|usage|credits",
+}
+
+
+def annotate(item):
+    """Classify the published summary, not mentions buried in upstream commit lists."""
+    headline = " ".join([item["original"], item["title"]])
+    text = " ".join([headline, item["summary"], *item["points"]])
+    item["tags"] = [tag for tag, pattern in TAG_PATTERNS.items() if re.search(pattern, text, re.I)]
+    impact = ""
+    if re.search(r"停用|退役|棄用|移除舊版|淘汰|結束研究預覽|retir|deprecat|removed|discontinu", headline, re.I):
+        impact = "退役與停用"
+    elif re.search(r"breaking changes?|不相容變更|破壞性變更", text, re.I):
+        impact = "不相容變更"
+    elif re.search(r"漲價|降價|費率調整|價格.{0,8}(?:低|高|調整)|pricing changes?|price (?:cut|increase)", text, re.I):
+        impact = "價格異動"
+    elif re.search(r"安全性更新|security update|CVE-\d", text, re.I):
+        impact = "安全性更新"
+    elif re.search(r"共用使用額度|共用額度", text):
+        impact = "用量調整"
+    elif re.search(r"Ultrafast|模型供應商", headline, re.I) and item["topic"] == "模型":
+        impact = "模型變更"
+    elif (item["topic"] == "模型" and re.search(r"登場|推出|新增|發布|加入|登上|introducing|in (?:ChatGPT|Codex|Work)", headline, re.I)):
+        impact = "模型發布"
+    elif re.search(r"預設模型|模型.{0,8}預設|default model", headline, re.I):
+        impact = "模型變更"
+    item["impact"] = impact
+    if re.search(r"修正|修復|修補|bug fix", item["title"], re.I):
+        kind = "問題修正"
+    elif re.search(r"改善|改進|縮短|提升|加快|優化", item["title"]):
+        kind = "改善"
+    elif item["topic"] == "服務公告" or item["pending"] or item["title"] == "Codex CLI " + item["version"]:
+        kind = "版本與公告"
+    else:
+        kind = "功能與變更"
+    item["kind"] = kind
+    return item
+
+
 def download(url):
     request = Request(url, headers={"User-Agent": "Codex-Changelog-Tracker/1.0"})
     with urlopen(request, timeout=35) as response:
@@ -235,10 +282,10 @@ def merge(previous, current):
     return items
 
 
-def write_archive(path, items):
+def write_archive(path, items, stamp=None):
     validate(items)
-    lines = [json.dumps(x, ensure_ascii=False) for x in items]
-    stamp = datetime.now(UTC).isoformat(timespec="minutes")
+    lines = [json.dumps(annotate(x.copy()), ensure_ascii=False) for x in items]
+    stamp = stamp or datetime.now(UTC).isoformat(timespec="minutes")
     raw = PREFIX + '{"synced": "' + stamp + '", "items": [\n  ' + ",\n  ".join(lines) + "\n]};\n"
     tmp = path.with_suffix(".tmp")
     tmp.write_text(raw, encoding="utf-8")
@@ -285,8 +332,9 @@ def main():
     if args.build:
         target = ROOT / "dist"
         (target / "assets").mkdir(parents=True, exist_ok=True)
-        for file in ("index.html", "feed.xml", "assets/updates.js", "assets/style.css",
-                     "assets/app.js", "assets/skyline.svg", "assets/mark.svg"):
+        write_archive(target / "assets/updates.js", items, read_archive(ARCHIVE)["synced"])
+        for file in ("index.html", "feed.xml", "assets/style.css",
+                     "assets/app.js", "assets/reader.js", "assets/skyline.svg", "assets/mark.svg"):
             shutil.copyfile(ROOT / file, target / file)
     print(f"共 {len(items)} 則，待補摘要 {sum(x['pending'] for x in items)} 則")
 

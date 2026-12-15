@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="./assets/style.css">
   <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') || 'light' } catch {}</script>
   <script defer src="./assets/updates.js"></script>
+  <script defer src="./assets/reader.js"></script>
   <script defer src="./assets/app.js"></script>
 </head>
 <body>
@@ -34,6 +35,10 @@
     <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M7 3v4m10-4v4M3 10h18m-13 4h1m3 0h1m3 0h1M8 17h1m3 0h1"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
     <symbol id="i-expand" viewBox="0 0 24 24"><path d="m7 6 5-4 5 4m0 12-5 4-5-4M5 10h14M5 14h14"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4-7 4z"/></symbol>
+    <symbol id="i-important" viewBox="0 0 24 24"><path d="m12 3 3 6 6.8 1-4.9 4.7 1.2 6.6-6.1-3.2-6.1 3.2 1.2-6.6L2.2 10 9 9z"/></symbol>
+    <symbol id="i-compare" viewBox="0 0 24 24"><path d="M4 7h16m-5-5 5 5-5 5m5 5H4m5 5-5-5 5-5"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
     <symbol id="i-link" viewBox="0 0 24 24"><path d="m10 13 4-4m-2-3 2-2a4.95 4.95 0 0 1 7 7l-4 4a5 5 0 0 1-7 0m2 3-2 2a4.95 4.95 0 0 1-7-7l4-4a5 5 0 0 1 7 0"/></symbol>
   </svg>
   <header>
@@ -84,6 +89,7 @@
             <button id="filter-button" class="outline" aria-label="篩選" aria-controls="filters" aria-expanded="false"><svg><use href="#i-filter"/></svg>篩選<span id="filter-count" hidden></span></button>
             <div class="popup" id="filters" hidden>
               <label>更新類型<select id="topic"></select></label>
+              <label>主題標籤<select id="tag"><option value="">全部標籤</option></select></label>
               <label>更新日期<input id="day" type="date"></label>
               <label>排序方式<select id="sort"><option value="desc">由新到舊</option><option value="asc">由舊到新</option></select></label>
               <div class="row"><button id="reset">重設條件</button><button id="done">完成</button></div>
@@ -91,6 +97,19 @@
           </div>
         </div>
       </section>
+      <div class="reading-bar">
+        <div class="reading-filters" role="group" aria-label="閱讀篩選">
+          <button id="important" aria-pressed="false"><svg><use href="#i-important"/></svg>重大更新</button>
+          <button id="unread" aria-pressed="false"><svg><use href="#i-mail"/></svg>未讀 <span></span></button>
+          <button id="saved" aria-pressed="false"><svg><use href="#i-bookmark"/></svg>收藏 <span></span></button>
+          <button id="mark-all" hidden>全部標為已讀</button>
+        </div>
+        <div class="reports">
+          <button id="weekly"><svg><use href="#i-calendar"/></svg>每週總覽</button>
+          <button id="compare"><svg><use href="#i-compare"/></svg>CLI 版本比較</button>
+        </div>
+      </div>
+      <p id="storage-note" hidden>瀏覽器未開放本機儲存，這次的閱讀與收藏紀錄只會保留到關閉頁面。</p>
       <div class="layout">
         <aside>
           <h2><svg><use href="#i-calendar"/></svg>日期索引</h2>
@@ -109,7 +128,12 @@
       </div>
     </div>
   </main>
-  <footer class="wrap"><span>非官方繁體中文整理 · 內容以 OpenAI 公告為準</span><a href="#top">回到頂端 <svg><use href="#i-up"/></svg></a></footer>
+  <footer class="wrap"><span>v1.1 · 非官方繁體中文整理 · 內容以 OpenAI 公告為準</span><a href="#top">回到頂端 <svg><use href="#i-up"/></svg></a></footer>
+  <dialog id="report" aria-labelledby="report-title">
+    <div class="report-top"><h2 id="report-title"></h2><button id="dismiss" aria-label="關閉"><svg><use href="#i-x"/></svg></button></div>
+    <div id="report-controls"></div>
+    <div id="report-list" aria-live="polite"></div>
+  </dialog>
   <div id="toast" role="status" hidden></div>
 </body>
 </html>
