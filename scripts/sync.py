@@ -9,11 +9,17 @@ from datetime import UTC, datetime, timedelta
 from html import unescape
 from email.utils import format_datetime, parsedate_to_datetime
 from html.parser import HTMLParser
+from http.client import HTTPException
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import quote, urlsplit
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree as ET
+
+if __package__:
+    from . import resets
+else:
+    import resets
 
 ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE = ROOT / "assets/updates.js"
@@ -432,7 +438,32 @@ def prepare_review(items, incoming, directory):
     return {"checked": checked, "awaiting": changes}
 
 
+def last_reset_check():
+    # Health is published separately from the approved data snapshot.
+    try:
+        raw = download(SITE + "assets/updates.js")
+        status = decode_archive(raw.decode("utf-8")).get("resetStatus", {})
+        return {key: value for key in ("checked", "retryAt")
+                if (value := status.get(key)) and resets.timestamp(value)}
+    except (OSError, HTTPException, ValueError, TypeError, KeyError, AttributeError, OverflowError, RecursionError):
+        return {}
+
+
+def review_sources(items, incoming, directory, previous):
+    health = prepare_review(items, incoming, directory)
+    status = resets.review(resets.read(), directory, previous)
+    health["resetStatus"] = status
+    if status["awaiting"] and not health["awaiting"]:
+        # A reset-only change must leave the approved archive and RSS byte-identical.
+        shutil.copyfile(ARCHIVE, directory / ARCHIVE.name)
+        shutil.copyfile(ROOT / "feed.xml", directory / "feed.xml")
+    elif health["awaiting"] and not status["awaiting"]:
+        shutil.copyfile(resets.ARCHIVE, directory / resets.ARCHIVE.name)
+    return health
+
+
 def build_site(target, items, stamp, health=None):
+    resets.read()
     (target / "assets").mkdir(parents=True, exist_ok=True)
     items = [annotate(x.copy()) for x in items]
     write_archive(target / "assets/updates.js", items, stamp, health)
@@ -441,7 +472,7 @@ def build_site(target, items, stamp, health=None):
         write_feed(target / f"feed-{key}.xml", [x for x in items if test(x)], label)
     files = ["index.html", "manifest.webmanifest", "assets/style.css", "assets/app.js",
              "assets/reader.js", "assets/guide.js", "assets/personal.js", "assets/upgrade.js",
-             "assets/stats.js", "assets/site.js", "assets/skyline.svg",
+             "assets/stats.js", "assets/reset-data.js", "assets/resets.js", "assets/site.js", "assets/skyline.svg",
              "assets/mark.svg", "assets/icon-192.png", "assets/icon-512.png"]
     for file in files:
         shutil.copyfile(ROOT / file, target / file)
@@ -471,7 +502,7 @@ def main():
     if args.review:
         incoming = combine(download(LEARN + "/rss.xml"), download(HELP))
         check_coverage(items, incoming)
-        health = prepare_review(items, incoming, ROOT / ".cache/proposal")
+        health = review_sources(items, incoming, ROOT / ".cache/proposal", last_reset_check())
     if args.retain_published:
         if not args.refresh:
             parser.error("--retain-published 必須搭配 --refresh")

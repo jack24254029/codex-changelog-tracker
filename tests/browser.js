@@ -15,6 +15,7 @@
   check(all('.entry').length === 48, 'pagination');
   for (const product of ['Codex', 'ChatGPT']) {
     get('[data-product="' + product + '"]').click();
+    check(get('#reset-summary').hidden === (product === 'ChatGPT'), 'reset banner scope');
     const expected = rows.filter(x => x.products.includes(product));
     check(get('#result').textContent.includes(String(expected.length)), 'total for ' + product);
     check(all('.entry').every((el, i) => el.id === expected[i].id), 'filter ' + product);
@@ -222,5 +223,53 @@
   get('.month-bar:enabled').click();
   check(matches.every(x => x.date.startsWith(expectedYear.at(-1).date.slice(0, 7)) && x.products.includes('ChatGPT')), 'month drill-down');
   get('#reset').click();
+  const regular = { id:'1', reset_type:'regular', announced_at:'2025-12-31T16:05:00Z',
+    source:{type:'x_post', url:'https://x.com/thsottiaux/status/1'} };
+  const banked = { ...regular, id:'2', reset_type:'banked', announced_at:'2026-01-01T01:05:00Z' };
+  const observed = { ...banked, id:'3', source:{ type:'observed' } };
+  check(resetDay(regular, 'TW') === '2026-01-01' && resetDay(regular, 'UTC') === '2025-12-31', 'reset day boundaries');
+  check(resetIntervals([regular, banked]).mean === 0.375 && !resetIntervals([regular]) && !resetIntervals([]), 'reset intervals');
+  check(!resetRecord(observed, 'TW').querySelector('a'), 'no missing-source links');
+  check(noticeTime({scheduled_for:null}, 'TW').includes('時間未定') &&
+    noticeTime({scheduled_for:regular.announced_at}, 'TW', Date.parse(banked.announced_at)).includes('待確認'), 'no automatic completion');
+  const failed = resetHealth({snapshot:stamp}, {failed:true}, false, Date.parse(stamp)+37*3600000);
+  check(['來源檢查異常','資料可能過期','離線快照'].every(label => failed.includes(label)), 'reset status');
+  const current = window.CODEX_RESETS;
+  check(current && current.items.length > 0 && get('#reset-summary a').href === resetProvider, 'approved reset archive');
+  get('#view-resets').click();
+  check(get('#report').open && get('.reset-credits a') && get('#reset-evidence').value === 'posts', 'reset dialog');
+  check(get('#report-list .stats-note').textContent.includes('共 ' + current.items.filter(x => !isObserved(x)).length + ' 則'), 'observations excluded');
+  change('#reset-evidence','all');
+  check(get('#report-list .stats-note').textContent.includes('共 ' + current.items.length + ' 則'), 'observations included');
+  check(get('#report').scrollWidth <= get('#report').clientWidth, 'reset layout fits');
+  get('#dismiss').click();
+  const original = resetArchive.items;
+  const scheduled = resetArchive.scheduled;
+  try {
+    resetArchive.items = [observed, banked, regular];
+    resetArchive.scheduled = { ...regular, id:'4', scheduled_for:null };
+    get('#view-resets').click();
+    check(get('#reset-notice').textContent.includes('時間未定') && all('.reset-history .reset-record').length === 2, 'exclude scheduled');
+    get('button.reset-mixed').click();
+    check(all('.reset-history .reset-record').length === 2 && get('.reset-clear'), 'both types on the same day');
+    get('.reset-clear').click();
+    change('#reset-zone','UTC');
+    change('#reset-year','2025');
+    check(all('.reset-history .reset-record').length === 1 && get('.reset-history .regular'), 'UTC year');
+    change('#reset-kind','banked');
+    check(get('.reset-empty'), 'no matching resets');
+    change('#reset-year','2026');
+    change('#reset-evidence','observed');
+    check(get('.observed-label') && !get('.reset-history a'), 'observations only');
+    get('#dismiss').click();
+    resetArchive.items = [];
+    resetArchive.scheduled = null;
+    get('#view-resets').click();
+    check(get('.reset-empty').textContent.includes('尚無已審核資料'), 'empty reset snapshot');
+    get('#dismiss').click();
+  } finally {
+    resetArchive.items = original;
+    resetArchive.scheduled = scheduled;
+  }
   return 'passed';
 })()

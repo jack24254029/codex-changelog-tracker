@@ -304,6 +304,7 @@ const normalize = str => str.normalize('NFKC').toLowerCase();
 const indexed = items.map(x => [x, normalize([x.original, x.title, x.summary, ...x.points,
   ...x.products, ...x.tags, ...(x.platforms || []), ...(x.settings || []), x.impact, x.date, x.topic, x.version].join(' '))]);
 function render() {
+  $('#reset-summary').hidden = product === 'ChatGPT';
   const terms = normalize($('#search').value.trim()).split(/\s+/);
   const date = $('#day').value || month;
   const type = $('#topic').value;
@@ -355,6 +356,8 @@ for (const btn of $$('[data-product]')) btn.onclick = () => { product = btn.data
 
 function followHash() {
   const id = location.hash.slice(1);
+  if (id === 'resets') return openResets();
+  if ($('#report').open && $('#reset-year')) $('#report').close();
   if (id === 'statistics') return openStats();
   if (id.startsWith('filters?')) return applyFilters(id.slice(8));
   const target = items.find(x => x.id === id);
@@ -369,6 +372,7 @@ function followHash() {
   showEntries();
   document.getElementById(id).scrollIntoView({ block: 'center' });
 }
+setupResetSummary();
 window.addEventListener('hashchange', followHash);
 if (location.hash || !loadHome()) {
   render();

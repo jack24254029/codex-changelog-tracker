@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 from xml.etree import ElementTree as ET
 
-from scripts import propose, sync
+from scripts import propose, resets, sync
 
 
 class PublishTests(unittest.TestCase):
@@ -62,7 +62,10 @@ class PublishTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 propose.propose()
 
-    def simulate(self, opened=False, human=False, same=False):
+    def simulate(self, opened=False, human=False, same=False, reset_only=False, existing_resets=False):
+        empty = {"items": [], "scheduled": None, "snapshot": "2026-12-01T00:00:00Z"}
+        reset_change = resets.read() if reset_only else empty
+        reset_existing = resets.read() if existing_resets else empty
         branch = propose.PREFIX + "12"
         before = self.items[1:]
         candidate = self.items
@@ -72,7 +75,8 @@ class PublishTests(unittest.TestCase):
             ("git", "rev-parse", "HEAD"): "mainsha",
             ("git", "ls-remote", "origin", "refs/heads/main"): "mainsha refs/heads/main",
             ("git", "rev-parse", "FETCH_HEAD"): "tip",
-            ("git", "show", "tip:assets/updates.js"): sync.PREFIX + json.dumps({"items": before}),
+            ("git", "show", "tip:assets/updates.js"): sync.PREFIX + json.dumps({"items": candidate if same else before}),
+            ("git", "show", "tip:assets/reset-data.js"): resets.PREFIX + json.dumps(reset_existing),
             ("git", "log", "--format=%ae", "mainsha..tip"): "someone" if human else propose.AUTHOR,
         }
         calls = []
@@ -86,12 +90,28 @@ class PublishTests(unittest.TestCase):
         with (patch.dict(os.environ, GITHUB_REPOSITORY=propose.REPOSITORY, GITHUB_REF="refs/heads/main",
                          GITHUB_RUN_ID="12", GITHUB_EVENT_NAME="schedule"),
               patch.object(propose, "read_archive", side_effect=[{"items": candidate}, {"items": candidate if same else before}]),
+              patch.object(resets, "read", side_effect=[reset_change, empty]),
+              patch.object(resets, "write") as write_resets,
               patch.object(propose, "run", side_effect=fake_run),
               patch.object(propose.shutil, "copyfile"),
               patch.object(propose.subprocess, "run") as git):
             git.return_value.returncode = 0
             propose.propose()
+            if existing_resets and not reset_only:
+                write_resets.assert_called_once_with(propose.PROPOSAL / resets.ARCHIVE.name, reset_existing)
         return calls
+
+    def test_reset_only_pr_and_unchanged_candidate(self):
+        calls = self.simulate(same=True, reset_only=True)
+        self.assertIn(("git", "add", "--", "assets/updates.js", "feed.xml", "assets/reset-data.js"), calls)
+        self.assertTrue(any(args[:3] == ("gh", "pr", "create") for args in calls))
+        for call in self.simulate(same=True, reset_only=True, opened=True, existing_resets=True):
+            self.assertNotIn("push", call)
+            self.assertNotIn("create", call)
+
+    def test_changelog_can_advance_with_pending_reset_proposal(self):
+        calls = self.simulate(opened=True, existing_resets=True)
+        self.assertTrue(any(args[:2] == ("git", "push") for args in calls))
 
     def test_manual_review_required_and_no_duplicate_pr(self):
         calls = self.simulate()

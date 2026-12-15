@@ -38,10 +38,10 @@ node tests/run-browser.mjs
 
 - GitHub Pages 的來源選擇 GitHub Actions。PR 目標為 `main` 時執行離線驗證，包含 320px、390px、1440px 的 Chrome 操作測試。
 - 合併至 `main` 後檢查來源、測試並發布已核准的紀錄。每日排程為台灣時間 08:17，實際啟動時間依 GitHub 排程而定。亦可從 Actions 選擇 `main` 手動執行。
-- 排程或手動執行時比對兩個官方來源，僅在內容有變時建立或更新 `automation/changelog-*` 資料 PR。相同內容、已有人工修改或目標分支已前進時，不覆寫待審分支。維護者可在現有 PR 補寫摘要或另開後續 PR。
+- 排程或手動執行時分別比對兩個官方來源與第三方重置追蹤資料，僅在內容有變時建立或更新 `automation/changelog-*` 資料 PR。相同內容、已有人工修改或目標分支已前進時，不覆寫待審分支。維護者可在現有 PR 補寫摘要或另開後續 PR。
 - `python3 scripts/sync.py --review --build` 可在本機比對來源。待審資料只放在 `.cache/proposal/`，實際發布的 `dist/` 只包含主分支資料和本次檢查狀態。排程不會核准或合併 PR。維護者合併後才會更新公開文章與 RSS。
 - 儲存庫需開啟 Actions 建立及核准 PR 的合併權限選項。預設權限仍為唯讀，只有提出資料 PR 的工作具有內容與 PR 寫入權限。GitHub 可能要求維護者在機器人 PR 按下 **Approve workflows to run** 才執行 CI，詳見 [GitHub 觸發工作流程說明](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow)。
-- 載入或驗證失敗時不會部署。可在 Actions 查看失敗步驟，修正解析規則後重跑。若需復原，從可用的版本建立修復 PR。
+- 官方日誌載入失敗或網站驗證失敗時不會部署。第三方重置服務無法使用時沿用核准快照。可在 Actions 查看失敗步驟，修正解析規則後重跑。若需復原，從可用的版本建立修復 PR。
 
 ## 閱讀與比較
 
@@ -86,3 +86,13 @@ node tests/run-browser.mjs
 - CLI 間隔依年度內相鄰發布日計算，包含同日發布，至少兩版才顯示。提供平均、中位數與最短、最長間隔。
 - 類型占比依每則公告的主要類型計算，標籤可重複出現在不同公告。模型時間軸依公告日列出發布、變更及退役消息，另附官方來源。
 - 所有數字只反映本站收錄範圍。兩個來源的涵蓋期間不同，零筆代表本站未收錄該期間的公告。
+
+## [Codex 額度重置](https://jack24254029.github.io/codex-changelog-tracker/#resets)（v1.8）
+
+首頁的「全部」與「Codex」會顯示最近已審核的一般重置及預存重置。點「查看紀錄」可切換台灣時間或 UTC，依年度、類型和來源篩選，再點熱圖日期查看當日公告。用「複製專區連結」可分享入口。
+
+- **一般重置**會自動套用至符合資格的帳號。**預存重置**要在期限內兌換。個人週期刷新與付費即時重置不列入統計。請在 Codex 用量頁面確認實際額度及期限，詳見 [OpenAI 重置說明](https://help.openai.com/en/articles/20001498-how-resets-work-in-codex)。
+- 資料來自第三方 [Codex Resets](https://codex-resets.com/zh-TW) 的[公開 API](https://codex-resets.com/api/docs)。貼文與觀測資料分開標示，預設只列有原始貼文的紀錄。每則按主要類型計一次，分類與來源不同時會標註。間隔按同類公告時間差計算，無法預測個人用量何時恢復。
+- 每日排程或手動執行時，`scripts/resets.py` 讀取狀態與分頁歷史，排除 AI 預測。預告尚未列入歷史前不計入統計。GitHub Actions 只從已核准的 `assets/reset-data.js` 建站，保留人工審核。第三方異動不會改變原有日誌筆數或五份 RSS。網頁不會直接向第三方 API 查詢。
+- 維護者請在資料 PR 核對來源、重複事件及兌換方式。保留原始 `id`、`reset_type`、`announced_at`、`source` 與 `fingerprint`，補上繁中 `summary`、適用的 `scope` 與期限 `expiry`。必要時用 `category` 校訂主要類型，同時加發預存重置時可標記 `includesBanked`。修改來源後須重新確認舊摘要。
+- 公開快照與成功核對時間分開顯示。若服務中斷、分頁缺漏或來源格式異常，保留最後核准的快照並顯示提醒。超過 36 小時未核對會標示可能過期。每日排程與資料審核可能造成延遲。

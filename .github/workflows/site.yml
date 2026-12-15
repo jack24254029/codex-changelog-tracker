@@ -36,7 +36,7 @@ jobs:
         run: |
           if [[ "$GITHUB_REF" == refs/heads/main && "$GITHUB_EVENT_NAME" != pull_request ]]; then
             python3 scripts/sync.py --build --review
-            python3 -c 'from scripts.sync import *; print("changed=" + str(bool(read_archive(ROOT / "dist/assets/updates.js")["awaiting"])).lower())' >> "$GITHUB_OUTPUT"
+            python3 -c 'from scripts.sync import ROOT, read_archive; data = read_archive(ROOT / "dist/assets/updates.js"); print("changed=" + str(bool(data["awaiting"] or data["resetStatus"]["awaiting"])).lower())' >> "$GITHUB_OUTPUT"
           else
             python3 scripts/sync.py --build
           fi
@@ -50,6 +50,7 @@ jobs:
           path: |
             .cache/proposal/updates.js
             .cache/proposal/feed.xml
+            .cache/proposal/reset-data.js
           if-no-files-found: error
           retention-days: 1
       - name: Upload Pages artifact
