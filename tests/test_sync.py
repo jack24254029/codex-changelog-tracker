@@ -129,6 +129,50 @@ class SyncTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             sync.combine(RSS.replace(b"Windows and MCP fixes", b""), HELP)
 
+    def test_cli_window_rolls_independently_of_older_announcements(self):
+        incoming = sync.combine(RSS, HELP)
+        incoming["older-news"] = sync.entry("older-news", "2025-05-19", "Codex news", "Codex")
+        for i in range(4):
+            uid = f"release-{i}"
+            incoming[uid] = sync.entry(uid, f"2026-08-{20 + i}", f"Codex CLI Release: 1.0.{i}", "CLI")
+        incoming["release-0"].update(summary="保留已校訂的舊版摘要", pending=False)
+        previous, _ = sync.proposed_changes([], incoming)
+
+        del incoming["release-0"], incoming["release-1"]
+        incoming["latest"] = sync.entry("latest", "2026-12-15", "Codex CLI Release: 1.2.4", "CLI")
+        sync.check_coverage(previous, incoming)
+        candidate, changes = sync.proposed_changes(previous, incoming)
+        self.assertEqual(changes, 1)
+        self.assertEqual(candidate[1:], previous)
+
+        # After approval the archive continues to grow beyond the RSS window.
+        del incoming["release-2"], incoming["release-3"]
+        sync.check_coverage(candidate, incoming)
+        self.assertEqual(sync.proposed_changes(candidate, incoming), (candidate, 0))
+
+    def test_cli_gaps_still_block_sync(self):
+        incoming = sync.combine(RSS, HELP)
+        incoming["first"] = sync.entry("first", "2026-12-10", "Codex CLI Release: 1.2.0", "CLI")
+        incoming["middle"] = sync.entry("middle", "2026-12-12", "Codex CLI Release: 1.2.1", "CLI")
+        previous = list(incoming.values())
+        for uid in ("middle", "github-release-42"):
+            with self.subTest(missing=uid):
+                with self.assertRaises(ValueError) as error:
+                    sync.check_coverage(previous, {k: v for k, v in incoming.items() if k != uid})
+                self.assertEqual(str(error.exception), "來源缺少已有的 CLI 版本 " + incoming[uid]["version"])
+
+        # A changed title can make a known release look like ordinary news.
+        incoming["first"] = sync.entry("first", "2026-12-10", "Release notes", "Codex")
+        with self.assertRaisesRegex(ValueError, r"CLI 版本 1\.2\.0"):
+            sync.check_coverage(previous, incoming)
+
+    def test_source_shrinkage_still_blocks_sync(self):
+        incoming = sync.combine(RSS, HELP)
+        for is_help, source in [(False, "官方日誌"), (True, "說明中心")]:
+            lost = sync.entry("lost", "2026-01-01", "Previous change", "Codex", is_help)
+            with self.subTest(source=source), self.assertRaisesRegex(ValueError, source):
+                sync.check_coverage([*incoming.values(), lost], incoming)
+
     def test_real_archive_and_feed(self):
         archive = sync.read_archive(sync.ARCHIVE)
         rows = archive["items"]
