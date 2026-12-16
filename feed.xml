@@ -6,6 +6,27 @@
     <language>zh-TW</language>
     <description>非官方繁體中文更新摘要</description>
     <item>
+      <title>Codex CLI 0.178.0</title>
+      <description>本次公告提及 GPT-6.3 Astra、business、github、Windows、Cloud。完整內容請參閱官方原文。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#github-release-483942721</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#github-release-483942721</guid>
+      <pubDate>Tue, 15 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>功能更新｜Email your dot on ChatGPT Plus</title>
+      <description>本次公告提及 Plus、Pro、Business、Enterprise。完整內容請參閱官方原文。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-15-email-your-dot-on-chatgpt-plus</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-15-email-your-dot-on-chatgpt-plus</guid>
+      <pubDate>Tue, 15 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>功能更新｜Updated voices in Read Aloud</title>
+      <description>本次公告提及 Voice。完整內容請參閱官方原文。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-15-updated-voices-in-read-aloud</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-15-updated-voices-in-read-aloud</guid>
+      <pubDate>Tue, 15 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
       <title>Chat 與 Work 整合到同一個對話</title>
       <description>在 ChatGPT 裡，從提問、建立檔案到操作網頁都能在同一個對話完成。這次更新也讓 ChatGPT 和 Codex 開始共用使用額度。</description>
       <link>https://jack24254029.github.io/codex-changelog-tracker/#codex-2026-12-14-chat-and-work</link>
@@ -333,27 +354,6 @@
       <link>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-11-18-live-dictation-in-chatgpt</link>
       <guid>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-11-18-live-dictation-in-chatgpt</guid>
       <pubDate>Wed, 18 Nov 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>新增會計工作外掛</title>
-      <description>Accounting 外掛能協助核對交易、整理發票草稿與準備月底報表。</description>
-      <link>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-11-18-accounting-workflows-in-chatgpt</link>
-      <guid>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-11-18-accounting-workflows-in-chatgpt</guid>
-      <pubDate>Wed, 18 Nov 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>Work 與 Codex 加入 GPT-6.2 Astra 和 Sol</title>
-      <description>Astra 適合跨程式庫修改與測試等複雜任務，Sol 則適合日常寫程式、寫作與多步驟工作。</description>
-      <link>https://jack24254029.github.io/codex-changelog-tracker/#codex-gpt-62-astra</link>
-      <guid>https://jack24254029.github.io/codex-changelog-tracker/#codex-gpt-62-astra</guid>
-      <pubDate>Tue, 17 Nov 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>Codex CLI 0.169.1</title>
-      <description>官方未列出更新細節，可前往 GitHub 查看這個版本的程式碼差異。</description>
-      <link>https://jack24254029.github.io/codex-changelog-tracker/#github-release-449266447</link>
-      <guid>https://jack24254029.github.io/codex-changelog-tracker/#github-release-449266447</guid>
-      <pubDate>Tue, 17 Nov 2026 00:00:00 GMT</pubDate>
     </item>
   </channel>
 </rss>
