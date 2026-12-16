@@ -345,13 +345,20 @@ def check_coverage(previous, incoming):
     for source in ("官方日誌", "說明中心"):
         old = [x for x in previous if source in x.get("sources", {})]
         new = [x for x in incoming.values() if source in x.get("sources", {})]
-        if not new or len(new) < len(old) * 0.75:
-            raise ValueError(f"{source} 公告數異常，請檢查擷取格式")
         if source == "官方日誌":
-            floor = min(x["date"] for x in new)
-            missing = [x["version"] for x in old if x["version"] and x["date"] >= floor and x["id"] not in incoming]
+            # The RSS keeps older product news after CLI releases roll off.
+            cli = [x for x in new if x["version"]]
+            if not cli:
+                raise ValueError("找不到 Codex CLI 更新，請確認 RSS")
+            floor = min(x["date"] for x in cli)
+            versions = {x["id"]: x["version"] for x in cli}
+            # Archived releases outside this window must not inflate the count baseline.
+            old = [x for x in old if not x["version"] or x["date"] >= floor or x["id"] in incoming]
+            missing = [x["version"] for x in old if x["version"] and versions.get(x["id"]) != x["version"]]
             if missing:
                 raise ValueError("來源缺少已有的 CLI 版本 " + ", ".join(missing))
+        if not new or len(new) < len(old) * 0.75:
+            raise ValueError(f"{source} 公告數異常，請檢查擷取格式")
 
 
 def merge(previous, current):
