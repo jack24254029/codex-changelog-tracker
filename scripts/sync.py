@@ -140,6 +140,14 @@ def fingerprint(text):
     return result
 
 
+CLI_LINK_ONLY = fingerprint("See the full release notes on GitHub.")
+
+
+def is_cli_link_only(item):
+    # Match the whole normalized body, never a link embedded in actual notes.
+    return bool(item["version"]) and item.get("sources", {}).get("官方日誌") == CLI_LINK_ONLY
+
+
 def track_changes(old, fresh):
     previous = old.get("sources", {})
     changes = []
@@ -346,11 +354,12 @@ def check_coverage(previous, incoming):
         old = [x for x in previous if source in x.get("sources", {})]
         new = [x for x in incoming.values() if source in x.get("sources", {})]
         if source == "官方日誌":
-            # The RSS keeps older product news after CLI releases roll off.
+            # Old links can remain in the RSS long after adjacent releases roll off.
             cli = [x for x in new if x["version"]]
-            if not cli:
-                raise ValueError("找不到 Codex CLI 更新，請確認 RSS")
-            floor = min(x["date"] for x in cli)
+            dates = [x["date"] for x in cli if not is_cli_link_only(x)]
+            if not dates:
+                raise ValueError("找不到含公告內容的 Codex CLI 更新，請確認 RSS")
+            floor = min(dates)
             versions = {x["id"]: x["version"] for x in cli}
             # Archived releases outside this window must not inflate the count baseline.
             old = [x for x in old if not x["version"] or x["date"] >= floor or x["id"] in incoming]
@@ -374,6 +383,13 @@ def merge(previous, current):
                 if uid.startswith("help-"):
                     continue
                 old = records.pop(alias)
+        if (old and is_cli_link_only(row) and old["version"] == row["version"]
+                and "官方日誌" in old.get("sources", {})):
+            # An upstream link has no evidence of edits to the archived release notes.
+            fresh["sources"] = row["sources"] | {"官方日誌": old["sources"]["官方日誌"]}
+            for field in ("summary", "platforms", "settings"):
+                if field in old:
+                    fresh[field] = old[field]
         if old and not old["pending"]:
             for field in ("title", "summary", "points", "products", "topic", "pending"):
                 fresh[field] = old[field]

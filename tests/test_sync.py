@@ -21,6 +21,7 @@ HELP = b"""<h1>ChatGPT releases</h1><h1><b>December 14, 2026</b></h1>
 <h2>Chat and Work are now in one place</h2>
 <h2><b>Mobile layout</b></h2><p>Android and iOS</p>
 <h1>October 30, 2026</h1><h2>Older change</h2>"""
+CLI_LINK = "<p>See the full release notes on GitHub.</p>"
 
 
 class SyncTests(unittest.TestCase):
@@ -149,6 +150,65 @@ class SyncTests(unittest.TestCase):
         del incoming["release-2"], incoming["release-3"]
         sync.check_coverage(candidate, incoming)
         self.assertEqual(sync.proposed_changes(candidate, incoming), (candidate, 0))
+
+    def test_sparse_cli_links_preserve_archived_releases(self):
+        incoming = sync.combine(RSS, HELP)
+        for i in range(4):
+            uid = f"release-{i}"
+            incoming[uid] = sync.entry(uid, f"2026-09-0{i + 1}", f"Codex CLI Release: 1.0.{i}",
+                                       "<h2>Bug Fixes</h2>Windows and config.toml")
+        incoming["release-0"].update(summary="已校訂的舊版摘要", pending=False)
+        previous, _ = sync.proposed_changes([], incoming)
+
+        # Older releases survive as isolated links, interspersed with missing versions.
+        del incoming["release-1"], incoming["release-3"]
+        for uid in ("release-0", "release-2"):
+            old = incoming[uid]
+            incoming[uid] = sync.entry(uid, old["date"], old["original"], CLI_LINK)
+        sync.check_coverage(previous, incoming)
+        self.assertEqual(sync.proposed_changes(previous, incoming), (previous, 0))
+
+        # A link with a corrected date still carries useful metadata.
+        incoming["release-0"]["date"] = "2026-08-31"
+        candidate, changes = sync.proposed_changes(previous, incoming)
+        self.assertEqual(changes, 1)
+        revised = next(x for x in candidate if x["id"] == "release-0")
+        self.assertEqual(revised["revisions"][-1]["changes"], ["日期由「2026-09-01」改為「2026-08-31」"])
+
+    def test_cli_link_with_additional_notes_is_a_real_release(self):
+        incoming = sync.combine(RSS, HELP)
+        incoming["first"] = sync.entry("first", "2026-09-01", "Codex CLI 1.0.0", "Windows")
+        incoming["first"].update(summary="已校訂的舊版摘要", pending=False)
+        incoming["middle"] = sync.entry("middle", "2026-09-03", "Codex CLI 1.0.3", "CLI")
+        previous, _ = sync.proposed_changes([], incoming)
+        incoming["first"] = sync.entry("first", "2026-09-01", "Codex CLI 1.0.0",
+                                       CLI_LINK + "<h2>Bug Fixes</h2>Linux")
+        candidate, changes = sync.proposed_changes(previous, incoming)
+        self.assertEqual(changes, 1)
+        updated = next(x for x in candidate if x["id"] == "first")
+        self.assertEqual(updated["platforms"], ["Linux"])
+        self.assertEqual(updated["summary"], "已校訂的舊版摘要")
+        self.assertEqual(len(updated["revisions"]), 1)
+
+        del incoming["middle"]
+        with self.assertRaisesRegex(ValueError, r"1\.0\.3"):
+            sync.check_coverage(previous, incoming)
+
+    def test_cli_links_cannot_replace_the_entire_feed(self):
+        body = f"<![CDATA[{CLI_LINK}]]>".encode()
+        incoming = sync.combine(RSS.replace(b"Windows and MCP fixes", body), HELP)
+        with self.assertRaisesRegex(ValueError, "CLI"):
+            sync.check_coverage([], incoming)
+
+    def test_new_cli_link_is_still_proposed(self):
+        incoming = sync.combine(RSS, HELP)
+        previous, _ = sync.proposed_changes([], incoming)
+        incoming["new"] = sync.entry("new", "2026-12-15", "Codex CLI Release: 1.2.4", CLI_LINK)
+        sync.check_coverage(previous, incoming)
+        candidate, changes = sync.proposed_changes(previous, incoming)
+        self.assertEqual(changes, 1)
+        self.assertEqual(candidate[0]["version"], "1.2.4")
+        self.assertTrue(candidate[0]["pending"])
 
     def test_cli_gaps_still_block_sync(self):
         incoming = sync.combine(RSS, HELP)
