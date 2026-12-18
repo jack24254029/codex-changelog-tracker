@@ -6,6 +6,20 @@
     <language>zh-TW</language>
     <description>非官方繁體中文更新摘要</description>
     <item>
+      <title>Codex CLI 0.179.0</title>
+      <description>本次公告提及 github、Vim、Cloud、macOS、Linux。完整內容請參閱官方原文。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#github-release-487135826</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#github-release-487135826</guid>
+      <pubDate>Thu, 17 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>功能更新｜Your dot on Apple Watch</title>
+      <description>本次公告提及 voice、Plus、Pro、Business、Enterprise。完整內容請參閱官方原文。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-17-your-dot-on-apple-watch</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-17-your-dot-on-apple-watch</guid>
+      <pubDate>Thu, 17 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
       <title>Codex CLI 0.178.0</title>
       <description>本次公告提及 GPT-6.3 Astra、business、github、Windows、Cloud。完整內容請參閱官方原文。</description>
       <link>https://jack24254029.github.io/codex-changelog-tracker/#github-release-483942721</link>
@@ -339,20 +353,6 @@
       <description>相容的配對電腦會儲存側邊對話。開始新任務時，可從專案選單指定雲端或配對電腦。</description>
       <link>https://jack24254029.github.io/codex-changelog-tracker/#codex-2026-11-18-mobile</link>
       <guid>https://jack24254029.github.io/codex-changelog-tracker/#codex-2026-11-18-mobile</guid>
-      <pubDate>Wed, 18 Nov 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>Codex CLI 0.170.0｜終端機即時語音支援 WebRTC 協商</title>
-      <description>新增即時通話連線協商機制，OpenTelemetry 的 HTTP 匯出器也能自動更新驗證標頭。</description>
-      <link>https://jack24254029.github.io/codex-changelog-tracker/#github-release-449494076</link>
-      <guid>https://jack24254029.github.io/codex-changelog-tracker/#github-release-449494076</guid>
-      <pubDate>Wed, 18 Nov 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>ChatGPT 推出即時聽寫</title>
-      <description>說話時就能看見逐步轉換的文字，方便在輸入過程中檢查內容。</description>
-      <link>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-11-18-live-dictation-in-chatgpt</link>
-      <guid>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-11-18-live-dictation-in-chatgpt</guid>
       <pubDate>Wed, 18 Nov 2026 00:00:00 GMT</pubDate>
     </item>
   </channel>
