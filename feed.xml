@@ -6,6 +6,20 @@
     <language>zh-TW</language>
     <description>非官方繁體中文更新摘要</description>
     <item>
+      <title>功能更新｜Live 1.2, video, and screen sharing in ChatGPT Voice</title>
+      <description>本次公告提及 Voice、iOS、Android、Plus、Pro。完整內容請參閱官方原文。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-18-live-1-2-video-and-screen-sharing-in-chatgpt-voice</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-18-live-1-2-video-and-screen-sharing-in-chatgpt-voice</guid>
+      <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>功能更新｜Support for Intel-based Macs ends January 15, 2027</title>
+      <description>本次公告提及 IDE。完整內容請參閱官方原文。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-18-support-for-intel-based-macs-ends-january-15-2027</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-18-support-for-intel-based-macs-ends-january-15-2027</guid>
+      <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
       <title>Codex CLI 0.179.0</title>
       <description>本次公告提及 github、Vim、Cloud、macOS、Linux。完整內容請參閱官方原文。</description>
       <link>https://jack24254029.github.io/codex-changelog-tracker/#github-release-487135826</link>
@@ -17,6 +31,13 @@
       <description>本次公告提及 voice、Plus、Pro、Business、Enterprise。完整內容請參閱官方原文。</description>
       <link>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-17-your-dot-on-apple-watch</link>
       <guid>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-17-your-dot-on-apple-watch</guid>
+      <pubDate>Thu, 17 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>功能更新｜Use Reminders, Contacts, Home and Alarms on iPhone</title>
+      <description>本次公告提及 Plus、Pro。完整內容請參閱官方原文。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-17-use-reminders-contacts-home-and-alarms-on-iphone</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-17-use-reminders-contacts-home-and-alarms-on-iphone</guid>
       <pubDate>Thu, 17 Dec 2026 00:00:00 GMT</pubDate>
     </item>
     <item>
@@ -333,27 +354,6 @@
       <link>https://jack24254029.github.io/codex-changelog-tracker/#codex-2026-11-19-app</link>
       <guid>https://jack24254029.github.io/codex-changelog-tracker/#codex-2026-11-19-app</guid>
       <pubDate>Thu, 19 Nov 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>ChatGPT 行動版更新導覽</title>
-      <description>重新安排手機介面，縮短進入常用功能的路徑，並提供探索其他功能的入口。</description>
-      <link>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-11-19-new-mobile-experience-for-chatgpt</link>
-      <guid>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-11-19-new-mobile-experience-for-chatgpt</guid>
-      <pubDate>Thu, 19 Nov 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>Health 擴展到 Android 和桌面等平台</title>
-      <description>新增 Android Health Connect 整合，並陸續在桌面版、dots 和 Sites 支援 Health。</description>
-      <link>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-11-19-health-on-android-desktop-dots-and-sites</link>
-      <guid>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-11-19-health-on-android-desktop-dots-and-sites</guid>
-      <pubDate>Thu, 19 Nov 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>iOS 保留配對電腦的側邊對話</title>
-      <description>相容的配對電腦會儲存側邊對話。開始新任務時，可從專案選單指定雲端或配對電腦。</description>
-      <link>https://jack24254029.github.io/codex-changelog-tracker/#codex-2026-11-18-mobile</link>
-      <guid>https://jack24254029.github.io/codex-changelog-tracker/#codex-2026-11-18-mobile</guid>
-      <pubDate>Wed, 18 Nov 2026 00:00:00 GMT</pubDate>
     </item>
   </channel>
 </rss>
