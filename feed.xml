@@ -6,6 +6,20 @@
     <language>zh-TW</language>
     <description>非官方繁體中文更新摘要</description>
     <item>
+      <title>Codex CLI 0.180.0</title>
+      <description>本次公告提及 github、MCP、Cloud、Windows、Markdown。完整內容請參閱官方原文。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#github-release-493867928</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#github-release-493867928</guid>
+      <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>功能更新｜Your dot can follow along in meetings</title>
+      <description>本次公告提及 Space、Business、Enterprise、macOS。完整內容請參閱官方原文。</description>
+      <link>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-22-your-dot-can-follow-along-in-meetings</link>
+      <guid>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-22-your-dot-can-follow-along-in-meetings</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
       <title>功能更新｜Live 1.2, video, and screen sharing in ChatGPT Voice</title>
       <description>本次公告提及 Voice、iOS、Android、Plus、Pro。完整內容請參閱官方原文。</description>
       <link>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-12-18-live-1-2-video-and-screen-sharing-in-chatgpt-voice</link>
@@ -340,20 +354,6 @@
       <link>https://jack24254029.github.io/codex-changelog-tracker/#github-release-452122665</link>
       <guid>https://jack24254029.github.io/codex-changelog-tracker/#github-release-452122665</guid>
       <pubDate>Fri, 20 Nov 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>ChatGPT Space 逐步開放給 Plus</title>
-      <description>年滿 18 歲的 Plus 使用者可陸續在 Space 中建立互動內容。</description>
-      <link>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-11-20-chatgpt-space-is-rolling-out-to-plus</link>
-      <guid>https://jack24254029.github.io/codex-changelog-tracker/#help-2026-11-20-chatgpt-space-is-rolling-out-to-plus</guid>
-      <pubDate>Fri, 20 Nov 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>不解壓縮也能預覽 ZIP 檔案</title>
-      <description>檔案檢視器能瀏覽壓縮檔內的資料夾，直接預覽 PDF 和圖片。</description>
-      <link>https://jack24254029.github.io/codex-changelog-tracker/#codex-2026-11-19-app</link>
-      <guid>https://jack24254029.github.io/codex-changelog-tracker/#codex-2026-11-19-app</guid>
-      <pubDate>Thu, 19 Nov 2026 00:00:00 GMT</pubDate>
     </item>
   </channel>
 </rss>
